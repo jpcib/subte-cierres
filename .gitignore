@@ -1,9 +1,9 @@
 # Datos
 # Lo descargado se vuelve a bajar con scripts/01-descargar.R.
-# Lo armado a mano no: data/manual/ SÍ se versiona.
+# Lo armado a mano data/manual/ SÍ se versiona.
 data/*
 !data/manual/
-
+/notas
 # R
 .Rhistory
 .RData
