@@ -134,17 +134,14 @@ ggplot(acumulado, aes(radio, absorbido * 100, group = radio)) +
   labs(x = "radio (m)", y = "pasajeros recuperados cada 100 de la cerrada")
 
 
-# Compensación por estacionalidad por estación -------------------------------
+# 1. Compensación por estacionalidad por estación -------------------------------
 
 estacional <- serie |>
   mutate(anio = year(fecha), mes = month(fecha)) |>
   summarise(pax = mean(pax), .by = c(estacion_id, anio, mes)) |>
   mutate(nivel = median(pax), .by = c(estacion_id, anio)) |>
-  mutate(indice = pax / nivel) |> 
-  #pivot_wider(id_cols = c(anio,estacion_id), names_from = mes, values_from = indice)
-  summarise(indice = median(indice), anios = n_distinct(anio), .by = c(estacion_id, mes))
-
-estacional
+  summarise(indice = median(pax / nivel), anios = n_distinct(anio),
+            .by = c(estacion_id, mes))
 
 estacional |>
   left_join(ids, by = c("estacion_id" = "id")) |>
@@ -155,16 +152,9 @@ estacional |>
   scale_x_continuous(breaks = 1:12) +
   labs(x = NULL, y = "índice estacional", colour = NULL)
 
-serie |>
-  mutate(anio = year(fecha), mes = month(fecha)) |>
-  summarise(pax = sum(pax) / n_distinct(fecha), .by = c(anio, mes)) |>
-  pivot_wider(names_from = anio, values_from = pax) |>
-  print(n = 12)
-
-# Ahora estimar la caida y el exceso en base a esta tabla. 
-# Como goma cuando cruza mas de un mes.. 
-
-# Probar si hay balance de la muestra
+# Confiabilidad partiendo los años en dos mitades: mediana 0,69, un cuarto
+# por debajo de 0,42, algunas negativas. Con una forma común tan marcada,
+# dos mitades de ruido ya deberían dar 0,90. El índice por estación no sirve.
 mitades <- serie |>
   mutate(anio = year(fecha), mes = month(fecha),
          grupo = if_else(anio %% 2 == 0, "par", "impar")) |>
@@ -176,19 +166,13 @@ mitades <- serie |>
 mitades |> summarise(r = cor(par, impar, use = "complete.obs"), .by = estacion_id) |>
   pull(r) |> summary()
 
+# Las extremas son Facultad de Derecho y Facultad de
+# Medicina en enero. Estacionalidad propia, dinámica diferente. 
 estacional |> filter(indice < 0.7) |>
-  left_join(ids, by = c("estacion_id" = "id")) |>
-  arrange(indice)
+  left_join(ids, by = c("estacion_id" = "id")) |> arrange(indice)
 
-# Sacar estaciones que estuvieron cerradas, contaminan la muestra
-
-serie |>
-  mutate(anio = year(fecha), mes = month(fecha)) |>
-  summarise(pax = mean(pax), .by = c(estacion_id, anio, mes)) |>
-  filter(n_distinct(anio) == 4, .by = c(estacion_id, mes)) |>
-  summarise(pax = sum(pax), .by = c(anio, mes)) |>
-  pivot_wider(names_from = anio, values_from = pax) |>
-  arrange(mes)
+# Pero toca un solo evento, y de forma leve: Palermo, con Ministro Carranza
+# en 0,666. Y el sesgo va hacia abajo, así que ese 0,33 es un piso.
 inmediatas |>
   distinct(estacion, desde, dias, otra, otra_id) |>
   mutate(mes = map2(desde, desde + dias, ~ unique(month(seq(.x, .y, by = "day"))))) |>
@@ -196,9 +180,13 @@ inmediatas |>
   left_join(estacional, by = c("otra_id" = "estacion_id", "mes")) |>
   summarise(indice_min = min(indice), .by = c(estacion, desde, otra)) |>
   filter(indice_min < 0.7)
-dias_linea |> filter(between(fecha, as.Date("2024-06-01"), as.Date("2024-06-30"))) |>
-  arrange(ratio) |> print(n = 20)
 
+
+# 2. ¿Hay una baja general? ----------------------------------------------
+
+# Panel balanceado, saco las que me faltan meses cuando una
+# línea está excluida por dias_ok. Y mediana del total diario, no promedio:
+# con promedio, junio 2024 daba 456k porque tuvo cinco domingos y un feriado.
 balanceadas <- serie |>
   mutate(mes = month(fecha)) |>
   distinct(estacion_id, anio = year(fecha), mes) |>
@@ -213,6 +201,12 @@ serie |>
   pivot_wider(names_from = anio, values_from = pax) |>
   arrange(mes)
 
+# Salto de 15 a 20% entre 2023 y 2024, y después plano.
+# Factores exógenos? Cortes abruptos por subas de tarifa? 
+# En 2024 subió fuerte: de $125 en Febrero a $832 en Diciembre 2024
+# https://observatoriociudad.org/informe-sobre-la-evoluci%C3%B3n-de-pasajeros-y-la-tarifa-del-subte-de-la-ciudad-de-buenos-aires-en-la-%C3%BAltima-d%C3%A9cada-2015-2025/
+
+# 3. ¿La estacionalidad difiere entre líneas? ----------------------------
 
 estacional_linea <- serie |>
   mutate(anio = year(fecha), mes = month(fecha)) |>
@@ -221,8 +215,32 @@ estacional_linea <- serie |>
   mutate(nivel = median(pax), .by = c(linea, anio)) |>
   summarise(indice = median(pax / nivel), .by = c(linea, mes))
 
+# De marzo a noviembre las seis caen dentro de 3 o 4 puntos. El spread se
+# concentra en enero, julio y diciembre, y en enero llega al 32%.
 estacional_linea |> pivot_wider(names_from = linea, values_from = indice) |> arrange(mes)
 
+
+# 4. ¿Es confiable ese índice? -------------------------------------------
+
+serie |>
+  mutate(anio = year(fecha), mes = month(fecha)) |>
+  summarise(pax = sum(pax), .by = c(linea, anio, mes, fecha)) |>
+  summarise(pax = median(pax), .by = c(linea, anio, mes)) |>
+  mutate(indice = pax / median(pax), .by = c(linea, anio)) |>
+  filter(mes %in% c(1, 7, 12)) |>
+  pivot_wider(names_from = anio, values_from = indice, id_cols = c(linea, mes)) |>
+  arrange(mes, linea) |> print(n = 18)
+
+# Julio en la E: 0,800 / 0,844 / 0,820 / 0,799. Soporta.
+# Enero 2024  da 0,89 a 1,00 en las seis líneas contra 0,42-0,60 en
+# 2023 y 0,56-0,81 en 2025 y 2026. Es el quiebre de nivel tarifario dentro del
+# año: enero quedó al nivel viejo y el denominador anual es el nuevo. La
+# mediana entre cuatro años lo descarta, pero por suerte: las dos anomalías
+# cayeron para lados opuestos.
+
+
+# 5. ¿Cuánto sesga a cada evento? ----------------------------------------
+#  Comparando el ratio estacional de la línea del cierre contra el de las otras
 
 idx_dia <- tibble(fecha = seq(min(serie$fecha), max(serie$fecha), by = "day")) |>
   mutate(mes = month(fecha)) |>
@@ -249,25 +267,11 @@ sesgo <- map_dfr(seq_len(nrow(eventos)), function(k) {
 
 print(sesgo, n = Inf)
 
-serie |> filter(linea == "E") |>
-  mutate(anio = year(fecha), mes = month(fecha)) |>
-  summarise(pax = sum(pax), .by = c(anio, mes, fecha)) |>
-  summarise(pax = median(pax), .by = c(anio, mes)) |>
-  mutate(indice = pax / median(pax), .by = anio) |>
-  filter(mes %in% c(7, 12)) |>
-  pivot_wider(names_from = mes, values_from = indice, id_cols = anio)
+# La mayoría dan dentro de una ventana baja.
 
-serie |>
-  mutate(anio = year(fecha), mes = month(fecha)) |>
-  summarise(pax = sum(pax), .by = c(linea, anio, mes, fecha)) |>
-  summarise(pax = median(pax), .by = c(linea, anio, mes)) |>
-  mutate(indice = pax / median(pax), .by = c(linea, anio)) |>
-  filter(mes %in% c(1, 7, 12)) |>
-  pivot_wider(names_from = anio, values_from = indice,
-              id_cols = c(linea, mes)) |>
-  arrange(mes, linea) |>
-  print(n = 18)
+# 6. Apalancamiento ------------------------------------------------------
 
+# Cierres chicos pegados a vecinas grandes dan estimaciones inestables?
 inmediatas |>
   summarise(base = first(base), vecinas = sum(pre), .by = c(estacion, desde)) |>
   mutate(apalancamiento = vecinas / base) |>
