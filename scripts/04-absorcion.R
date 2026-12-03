@@ -135,6 +135,7 @@ ggplot(acumulado, aes(radio, absorbido * 100, group = radio)) +
 
 
 # Compensación por estacionalidad por estación -------------------------------
+
 estacional <- serie |>
   mutate(anio = year(fecha), mes = month(fecha)) |>
   summarise(pax = mean(pax), .by = c(estacion_id, anio, mes)) |>
@@ -144,11 +145,130 @@ estacional <- serie |>
   summarise(indice = median(indice), anios = n_distinct(anio), .by = c(estacion_id, mes))
 
 estacional
-# 8835*0.896
-# (0.682+0.837+0.676+0.725)/4
 
-# vals <- c(0.682,0.837,0.676,0.725)
-# median(vals)
-# mean(vals)
-# sort(vals)
-# (0.682+0.725)/2
+estacional |>
+  left_join(ids, by = c("estacion_id" = "id")) |>
+  ggplot(aes(mes, indice, group = estacion_id)) +
+  geom_line(alpha = 0.15) +
+  geom_line(data = ~ filter(.x, estacion %in% c("LIMA", "SAN PEDRITO", "RETIRO")),
+            aes(colour = estacion), linewidth = 0.8) +
+  scale_x_continuous(breaks = 1:12) +
+  labs(x = NULL, y = "índice estacional", colour = NULL)
+
+serie |>
+  mutate(anio = year(fecha), mes = month(fecha)) |>
+  summarise(pax = sum(pax) / n_distinct(fecha), .by = c(anio, mes)) |>
+  pivot_wider(names_from = anio, values_from = pax) |>
+  print(n = 12)
+
+# Ahora estimar la caida y el exceso en base a esta tabla. 
+# Como goma cuando cruza mas de un mes.. 
+
+# Probar si hay balance de la muestra
+mitades <- serie |>
+  mutate(anio = year(fecha), mes = month(fecha),
+         grupo = if_else(anio %% 2 == 0, "par", "impar")) |>
+  summarise(pax = mean(pax), .by = c(estacion_id, grupo, anio, mes)) |>
+  mutate(nivel = median(pax), .by = c(estacion_id, anio)) |>
+  summarise(indice = median(pax / nivel), .by = c(estacion_id, grupo, mes)) |>
+  pivot_wider(names_from = grupo, values_from = indice)
+
+mitades |> summarise(r = cor(par, impar, use = "complete.obs"), .by = estacion_id) |>
+  pull(r) |> summary()
+
+estacional |> filter(indice < 0.7) |>
+  left_join(ids, by = c("estacion_id" = "id")) |>
+  arrange(indice)
+
+# Sacar estaciones que estuvieron cerradas, contaminan la muestra
+
+serie |>
+  mutate(anio = year(fecha), mes = month(fecha)) |>
+  summarise(pax = mean(pax), .by = c(estacion_id, anio, mes)) |>
+  filter(n_distinct(anio) == 4, .by = c(estacion_id, mes)) |>
+  summarise(pax = sum(pax), .by = c(anio, mes)) |>
+  pivot_wider(names_from = anio, values_from = pax) |>
+  arrange(mes)
+inmediatas |>
+  distinct(estacion, desde, dias, otra, otra_id) |>
+  mutate(mes = map2(desde, desde + dias, ~ unique(month(seq(.x, .y, by = "day"))))) |>
+  unnest(mes) |>
+  left_join(estacional, by = c("otra_id" = "estacion_id", "mes")) |>
+  summarise(indice_min = min(indice), .by = c(estacion, desde, otra)) |>
+  filter(indice_min < 0.7)
+dias_linea |> filter(between(fecha, as.Date("2024-06-01"), as.Date("2024-06-30"))) |>
+  arrange(ratio) |> print(n = 20)
+
+balanceadas <- serie |>
+  mutate(mes = month(fecha)) |>
+  distinct(estacion_id, anio = year(fecha), mes) |>
+  count(estacion_id, mes) |>
+  filter(n == 4)
+
+serie |>
+  mutate(anio = year(fecha), mes = month(fecha)) |>
+  semi_join(balanceadas, by = c("estacion_id", "mes")) |>
+  summarise(pax = sum(pax), .by = c(anio, mes, fecha)) |>
+  summarise(pax = median(pax), .by = c(anio, mes)) |>
+  pivot_wider(names_from = anio, values_from = pax) |>
+  arrange(mes)
+
+
+estacional_linea <- serie |>
+  mutate(anio = year(fecha), mes = month(fecha)) |>
+  summarise(pax = sum(pax), .by = c(linea, anio, mes, fecha)) |>
+  summarise(pax = median(pax), .by = c(linea, anio, mes)) |>
+  mutate(nivel = median(pax), .by = c(linea, anio)) |>
+  summarise(indice = median(pax / nivel), .by = c(linea, mes))
+
+estacional_linea |> pivot_wider(names_from = linea, values_from = indice) |> arrange(mes)
+
+
+idx_dia <- tibble(fecha = seq(min(serie$fecha), max(serie$fecha), by = "day")) |>
+  mutate(mes = month(fecha)) |>
+  left_join(estacional_linea, by = "mes", relationship = "many-to-many")
+
+sesgo <- map_dfr(seq_len(nrow(eventos)), function(k) {
+  ev  <- eventos[k, ]
+  pre <- seq(ev$desde - ventana, ev$desde - 1, by = "day")
+  dur <- seq(ev$desde, ev$hasta, by = "day")
+
+  x <- idx_dia |>
+    filter(fecha %in% c(pre, dur)) |>
+    mutate(tramo = if_else(fecha %in% pre, "pre", "dur")) |>
+    summarise(indice = mean(indice), .by = c(linea, tramo)) |>
+    pivot_wider(names_from = tramo, values_from = indice) |>
+    mutate(ratio = dur / pre)
+
+  tibble(linea = ev$linea, estacion = ev$estacion, desde = ev$desde,
+         propia = x$ratio[x$linea == ev$linea],
+         otras  = mean(x$ratio[x$linea != ev$linea]))
+}) |>
+  mutate(sesgo = propia / otras) |>
+  arrange(sesgo)
+
+print(sesgo, n = Inf)
+
+serie |> filter(linea == "E") |>
+  mutate(anio = year(fecha), mes = month(fecha)) |>
+  summarise(pax = sum(pax), .by = c(anio, mes, fecha)) |>
+  summarise(pax = median(pax), .by = c(anio, mes)) |>
+  mutate(indice = pax / median(pax), .by = anio) |>
+  filter(mes %in% c(7, 12)) |>
+  pivot_wider(names_from = mes, values_from = indice, id_cols = anio)
+
+serie |>
+  mutate(anio = year(fecha), mes = month(fecha)) |>
+  summarise(pax = sum(pax), .by = c(linea, anio, mes, fecha)) |>
+  summarise(pax = median(pax), .by = c(linea, anio, mes)) |>
+  mutate(indice = pax / median(pax), .by = c(linea, anio)) |>
+  filter(mes %in% c(1, 7, 12)) |>
+  pivot_wider(names_from = anio, values_from = indice,
+              id_cols = c(linea, mes)) |>
+  arrange(mes, linea) |>
+  print(n = 18)
+
+inmediatas |>
+  summarise(base = first(base), vecinas = sum(pre), .by = c(estacion, desde)) |>
+  mutate(apalancamiento = vecinas / base) |>
+  arrange(desc(apalancamiento))
