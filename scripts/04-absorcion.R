@@ -134,5 +134,21 @@ ggplot(acumulado, aes(radio, absorbido * 100, group = radio)) +
   labs(x = "radio (m)", y = "pasajeros recuperados cada 100 de la cerrada")
 
 
+# Compensación por estacionalidad por estación -------------------------------
+estacional <- serie |>
+  mutate(anio = year(fecha), mes = month(fecha)) |>
+  summarise(pax = mean(pax), .by = c(estacion_id, anio, mes)) |>
+  mutate(nivel = median(pax), .by = c(estacion_id, anio)) |>
+  mutate(indice = pax / nivel) |> 
+  #pivot_wider(id_cols = c(anio,estacion_id), names_from = mes, values_from = indice)
+  summarise(indice = median(indice), anios = n_distinct(anio), .by = c(estacion_id, mes))
 
+estacional
+# 8835*0.896
+# (0.682+0.837+0.676+0.725)/4
 
+# vals <- c(0.682,0.837,0.676,0.725)
+# median(vals)
+# mean(vals)
+# sort(vals)
+# (0.682+0.725)/2
