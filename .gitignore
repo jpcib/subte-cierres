@@ -1,0 +1,18 @@
+# Datos
+# Lo descargado se vuelve a bajar con scripts/01-descargar.R.
+# Lo armado a mano no: data/manual/ SÍ se versiona.
+data/*
+!data/manual/
+
+# R
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.Rproj.user/
+
+# Quarto
+/.quarto/
+_site/
+*_files/
+*_cache/
