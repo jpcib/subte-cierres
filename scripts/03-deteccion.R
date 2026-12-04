@@ -141,4 +141,9 @@ piso_cierre <- 7  # 7 dias minimo para contarlo
 detectados <- episodios |> filter(dias >= piso_cierre) |> arrange(desde)
 detectados |> print(n = Inf)
 
+# Save data ------------------------------------------------------
 
+write_csv(dias_linea, "data/processed/dias_linea.csv")
+write_csv(dias_ok,    "data/processed/dias_ok.csv")
+write_csv(presencia,  "data/processed/presencia.csv")
+write_csv(episodios,  "data/processed/episodios.csv")
