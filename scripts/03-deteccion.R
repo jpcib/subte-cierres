@@ -6,7 +6,7 @@ options(scipen = 999)
 # Insumos limpios ---------------------------------------------------------------
 panel <- read_csv("data/processed/molinetes_diario.csv")
 molinete_dia <- read_csv("data/processed/molinete_dia.csv")
-fechas <- read_csv( "notas/fechas.csv")
+fechas <- read_csv("scripts/salidas/fechas.csv")
 # cierres <- read_csv("data/manual/cierres.csv")
 alias <- read_csv("data/manual/estaciones_alias.csv")
 
