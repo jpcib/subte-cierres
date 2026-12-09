@@ -15,6 +15,7 @@
 library(tidyverse)
 library(sf)
 options(scipen = 999)
+options(width = 200, tibble.width = Inf)  # el log de salidas/ es la referencia: ancho fijo
 presencia <- read_csv("data/processed/presencia.csv")
 episodios <- read_csv("data/processed/episodios.csv")
 

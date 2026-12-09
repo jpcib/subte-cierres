@@ -1,24 +1,16 @@
-
-> library(tidyverse)
-── Attaching core tidyverse packages ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── tidyverse 2.0.0 ──
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
 ✔ dplyr     1.2.0     ✔ readr     2.1.6
 ✔ forcats   1.0.1     ✔ stringr   1.6.0
 ✔ ggplot2   4.0.2     ✔ tibble    3.3.1
 ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
 ✔ purrr     1.2.1     
-── Conflicts ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── tidyverse_conflicts() ──
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
 ✖ dplyr::filter() masks stats::filter()
 ✖ dplyr::lag()    masks stats::lag()
 ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
-
-> library(sf)
 Linking to GEOS 3.12.1, GDAL 3.8.4, PROJ 9.4.0; sf_use_s2() is TRUE
-
-> options(scipen = 999)
-
-> presencia <- read_csv("data/processed/presencia.csv")
 Rows: 121481 Columns: 7
-── Column specification ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+── Column specification ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Delimiter: ","
 chr  (2): linea, estacion
 dbl  (3): estacion_id, pax, normal
@@ -27,10 +19,8 @@ date (1): fecha
 
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-> episodios <- read_csv("data/processed/episodios.csv")
 Rows: 67 Columns: 6
-── Column specification ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+── Column specification ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Delimiter: ","
 chr  (2): linea, estacion
 dbl  (2): estacion_id, dias
@@ -38,78 +28,7 @@ date (2): desde, hasta
 
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-> serie <- select(filter(presencia, presente), linea, 
-+     estacion, estacion_id, fecha, pax)
-
-> ini_serie <- min(serie$fecha)
-
-> fin_serie <- max(serie$fecha)
-
-> estaciones <- st_transform(janitor::clean_names(st_read("data/estaciones-de-subte.geojson", 
-+     quiet = TRUE)), 534 .... [TRUNCATED] 
-
-> ids <- select(st_drop_geometry(estaciones), id, linea, 
-+     estacion)
-
-> distancias <- mutate(left_join(left_join(filter(mutate(pivot_longer(as_tibble(matrix(as.numeric(st_distance(estaciones .... [TRUNCATED] 
-
-> largos_ep <- filter(episodios, dias >= 7)
-
-> terminados <- arrange(filter(largos_ep, hasta < fin_serie - 
-+     2), desde)
-
-> ventana <- 28
-
-> largo <- 60
-
-> semanas <- 24
-
-> stopifnot(anyDuplicated(select(serie, estacion_id, 
-+     fecha)) == 0)
-
-> fechas_panel <- seq(ini_serie, fin_serie, by = "day")
-
-> est_panel <- sort(unique(serie$estacion_id))
-
-> mat <- matrix(NA, length(est_panel), length(fechas_panel), 
-+     dimnames = list(est_panel, as.character(fechas_panel .... [TRUNCATED] 
-
-> mat[cbind(as.character(serie$estacion_id), as.character(serie$fecha))] <- serie$pax
-
-> media_en <- function(fechas) {
-+     f <- as.character(fechas[fechas >= ini_serie & fechas <= 
-+         fin_serie])
-+ .... [TRUNCATED] 
-
-> medias <- function(pre, vent) tibble(estacion_id = est_panel, 
-+     pre = media_en(pre), x = media_en(vent))
-
-> estimar <- function(ev, pre, vent, detalle = FALSE) {
-+     m <- medias(pre, vent)
-+     own <- filter(m, estacion_id  .... [TRUNCATED] 
-
-> agregar <- function(df, por) {
-+     summarise(mutate(filter(df, !is.na(absorbe_1000), !is.na(absorbe_anillo)), 
-+     .... [TRUNCATED] 
-
-> previa <- function(ev, v = ventana) seq(ev$desde - 
-+     v, ev$desde - 1, by = "day")
-
-> tramo_gap <- function(g) {
-+     t <- cut(g, c(0, 60, 120, 180, 240, 300, 380))
-+     stopifnot(`gap fuera de los tram .... [TRUNCATED] 
-
-> nrow(terminados)
 [1] 20
-
-> placebo_con <- function(v, hasta_sem = 52, limpias = TRUE) {
-+     mutate(filter(map_dfr(seq_len(nrow(terminados)), fu .... [TRUNCATED] 
-
-> placebo <- placebo_con(ventana)
-
-> print(arrange(summarise(placebo, n = n(), eventos = n_distinct(estacion, 
-+     desde), rec_med = median(recuperado),  .... [TRUNCATED] 
 # A tibble: 6 × 10
   tramo         n eventos rec_med rec_linea_med rec_robusto_med desvio_crudo desvio_lejos desvio_linea vecinas_med
   <fct>     <int>   <int>   <dbl>         <dbl>           <dbl>        <dbl>        <dbl>        <dbl>       <dbl>
@@ -119,14 +38,6 @@ date (2): desde, hasta
 4 (180,240]    31       5   1.07          1.07            1.04         0.202       0.0709       0.0744      0.0331
 5 (240,300]    53       8   1.02          0.991           1.02         0.214       0.0703       0.0598      0.0304
 6 (300,380]    56       8   1.01          0.993           1.04         0.186       0.0680       0.0561     -0.0132
-
-> set.seed(2026)
-
-> eventos_placebo <- distinct(placebo, estacion, desde)
-
-> arrange(summarise(map_dfr(1:1000, function(i) {
-+     mutate(summarise(inner_join(slice_sample(eventos_placebo, 
-+     .... [TRUNCATED] 
 # A tibble: 6 × 3
   tramo        lo    hi
   <fct>     <dbl> <dbl>
@@ -136,9 +47,6 @@ date (2): desde, hasta
 4 (180,240] 0.997  1.14
 5 (240,300] 0.950  1.06
 6 (300,380] 0.958  1.06
-
-> summarise(filter(placebo, tramo == "(180,240]"), semanas = n(), 
-+     rec_med = median(recuperado), rec_linea_med = m .... [TRUNCATED] 
 # A tibble: 5 × 7
   estacion         desde      semanas rec_med rec_linea_med gap_min gap_max
   <chr>            <date>       <int>   <dbl>         <dbl>   <dbl>   <dbl>
@@ -147,12 +55,6 @@ date (2): desde, hasta
 3 CARLOS GARDEL    2025-08-25       3   1.46           1.42    220.    234.
 4 RIO DE JANEIRO   2025-10-06       8   1.13           1.01    186.    234.
 5 MALABIA          2025-12-09       8   0.984          1.04    186.    234.
-
-> placebo_mes <- mutate(placebo, mes_vent = month(desde + 
-+     7 * semana + 3), mes_base = month(desde - 15), verano_v .... [TRUNCATED] 
-
-> print(arrange(summarise(placebo_mes, n = n(), eventos = n_distinct(estacion, 
-+     desde), rec_med = median(recuperad .... [TRUNCATED] 
 # A tibble: 12 × 10
    mes_vent     n eventos rec_med   p25   p75 desvio_lejos gap_med gap_min gap_max
       <dbl> <int>   <int>   <dbl> <dbl> <dbl>        <dbl>   <dbl>   <dbl>   <dbl>
@@ -168,9 +70,6 @@ date (2): desde, hasta
 10       10    31       8   0.963 0.879  1.03       0.0719   290.     24.5    346.
 11       11    28       7   1.03  0.952  1.10       0.0888   273      17.5    340.
 12       12    21       7   1.08  1.05   1.13       0.0943   270.     17.5    346.
-
-> arrange(summarise(placebo_mes, n = n(), eventos = n_distinct(estacion, 
-+     desde), rec_med = median(recuperado), p2 .... [TRUNCATED] 
 # A tibble: 4 × 9
   verano_base verano_vent     n eventos rec_med   p25   p75 desvio_lejos gap_med
   <lgl>       <lgl>       <int>   <int>   <dbl> <dbl> <dbl>        <dbl>   <dbl>
@@ -178,9 +77,6 @@ date (2): desde, hasta
 2 FALSE       TRUE           64       8   1.05  0.926  1.10       0.0797    238 
 3 TRUE        FALSE          60       2   0.991 0.895  1.04       0.0670    126 
 4 TRUE        TRUE           25       4   1.02  0.997  1.07       0.0419    304.
-
-> print(arrange(summarise(filter(placebo_mes, verano_vent), 
-+     semanas = n(), rec_med = median(recuperado), gap_min  .... [TRUNCATED] 
 # A tibble: 12 × 7
    estacion           desde      semanas rec_med gap_min gap_max mes_base
    <chr>              <date>       <int>   <dbl>   <dbl>   <dbl>    <dbl>
@@ -196,9 +92,6 @@ date (2): desde, hasta
 10 MALABIA            2025-12-09      12   0.931   270.    346.        11
 11 CASTRO BARROS      2023-03-27       8   0.929    17.5    66.5        3
 12 ACOYTE             2023-04-05       8   0.894    24.5    73.5        3
-
-> arrange(summarise(filter(placebo_mes, mes_vent == 
-+     12), semanas = n(), rec_med = median(recuperado), gap_min = m .... [TRUNCATED] 
 # A tibble: 7 × 7
   estacion         desde      semanas rec_med gap_min gap_max anio 
   <chr>            <date>       <int>   <dbl>   <dbl>   <dbl> <chr>
@@ -209,9 +102,6 @@ date (2): desde, hasta
 5 LIMA             2025-01-07       1   1.06     17.5    17.5 2024 
 6 MALABIA          2025-12-09       3   0.979   332.    346.  2024 
 7 PUEYRREDON       2025-01-07       1   0.884    17.5    17.5 2024 
-
-> print(arrange(summarise(mutate(placebo_mes, dic = mes_vent == 
-+     12), n = n(), eventos = n_distinct(estacion, desd .... [TRUNCATED] 
 # A tibble: 10 × 5
    tramo     dic       n eventos rec_med
    <fct>     <lgl> <int>   <int>   <dbl>
@@ -225,9 +115,6 @@ date (2): desde, hasta
  8 (240,300] TRUE     13       4   1.09 
  9 (300,380] FALSE    52       8   1.01 
 10 (300,380] TRUE      4       2   0.980
-
-> print(arrange(summarise(placebo, gap_max = max(gap), 
-+     .by = c(estacion, desde)), gap_max), n = Inf)
 # A tibble: 13 × 3
    estacion           desde      gap_max
    <chr>              <date>       <dbl>
@@ -244,15 +131,6 @@ date (2): desde, hasta
 11 URUGUAY            2025-09-15   346. 
 12 RIO DE JANEIRO     2025-10-06   346. 
 13 MALABIA            2025-12-09   346. 
-
-> sin_placebo <- anti_join(distinct(terminados, estacion, 
-+     desde), eventos_placebo, by = c("estacion", "desde"))
-
-> placebo_sucio <- semi_join(placebo_con(ventana, limpias = FALSE), 
-+     sin_placebo, by = c("estacion", "desde"))
-
-> summarise(placebo_sucio, semanas = n(), rec_med = median(recuperado), 
-+     desvio_lejos = median(abs(recuperado - 1) .... [TRUNCATED] 
 # A tibble: 6 × 6
   estacion desde      semanas rec_med desvio_lejos gap_max
   <chr>    <date>       <int>   <dbl>        <dbl>   <dbl>
@@ -262,9 +140,6 @@ date (2): desde, hasta
 4 LORIA    2025-10-20      48   1.09        0.0939    346.
 5 CONGRESO 2025-11-10      48   0.985       0.0650    346.
 6 PIEDRAS  2026-01-12      48   1.06        0.0582    346.
-
-> arrange(summarise(placebo_sucio, n = n(), eventos = n_distinct(estacion, 
-+     desde), rec_med = median(recuperado),  .... [TRUNCATED] 
 # A tibble: 6 × 5
   tramo         n eventos rec_med desvio_lejos
   <fct>     <int>   <int>   <dbl>        <dbl>
@@ -274,11 +149,6 @@ date (2): desde, hasta
 4 (180,240]    48       6    1.04       0.0761
 5 (240,300]    48       6    1.05       0.0735
 6 (300,380]    39       6    1.09       0.0960
-
-> barrido <- map_dfr(c(14, 28, 56, 84), placebo_con)
-
-> print(arrange(summarise(barrido, n = n(), eventos = n_distinct(estacion, 
-+     desde), rec_med = median(recuperado),  .... [TRUNCATED] 
 # A tibble: 24 × 6
    ventana tramo         n eventos rec_med desvio_lejos
      <dbl> <fct>     <int>   <int>   <dbl>        <dbl>
@@ -306,10 +176,6 @@ date (2): desde, hasta
 22      84 (180,240]    43       6   1.06        0.0657
 23      84 (240,300]    74       9   1.03        0.0826
 24      84 (300,380]    27       9   1.02        0.0769
-
-> banda <- arrange(agregar(placebo, tramo), tramo)
-
-> print(banda)
 # A tibble: 6 × 6
   tramo         n deficit_agr vecinas_agr todas_agr anillo_agr
   <fct>     <int>       <dbl>       <dbl>     <dbl>      <dbl>
@@ -319,13 +185,6 @@ date (2): desde, hasta
 4 (180,240]    31    -0.0729      0.0905    0.110       0.0355
 5 (240,300]    53    -0.00171     0.0703    0.0755     -0.0665
 6 (300,380]    56     0.00628    -0.00464  -0.00464    -0.0765
-
-> perfil <- map_dfr(seq_len(nrow(terminados)), function(k) {
-+     ev <- terminados[k, ]
-+     pre <- seq(ev$desde - 84, .... [TRUNCATED] 
-
-> arrange(summarise(perfil, n = n(), crudo_med = median(crudo), 
-+     rec_med = median(recuperado), vecinas_med = media .... [TRUNCATED] 
 # A tibble: 8 × 5
   semana     n crudo_med rec_med vecinas_med
    <int> <int>     <dbl>   <dbl>       <dbl>
@@ -337,9 +196,6 @@ date (2): desde, hasta
 6     -3    18     1.02    1.02      0.0173 
 7     -2    18     1.02    1.02      0.0103 
 8     -1    18     0.976   0.998     0.0260 
-
-> print(arrange(summarise(perfil, n = n(), rec_med = median(recuperado), 
-+     vecinas_med = median(vecinas_pct, na.rm  .... [TRUNCATED] 
 # A tibble: 16 × 5
    sucio semana     n rec_med vecinas_med
    <lgl>  <int> <int>   <dbl>       <dbl>
@@ -359,52 +215,18 @@ date (2): desde, hasta
 14 TRUE      -3     5   1.02     -0.0274 
 15 TRUE      -2     5   0.987    -0.0466 
 16 TRUE      -1     6   0.984     0.0137 
-
-> durante <- map_dfr(seq_len(nrow(terminados)), function(k) {
-+     ev <- terminados[k, ]
-+     estimar(ev, previa(ev),  .... [TRUNCATED] 
-
-> summarise(durante, n = n(), con_vecinas = sum(!is.na(vecinas_pct)), 
-+     vecinas_med = median(vecinas_pct, na.rm = T .... [TRUNCATED] 
 # A tibble: 1 × 6
       n con_vecinas vecinas_med absorbe_med todas_med anillo_med
   <int>       <int>       <dbl>       <dbl>     <dbl>      <dbl>
 1    19          18       0.165       0.353     0.714    -0.0271
-
-> agregar(durante, NULL)
 # A tibble: 1 × 5
       n deficit_agr vecinas_agr todas_agr anillo_agr
   <int>       <dbl>       <dbl>     <dbl>      <dbl>
 1    17           1       0.351     0.562    -0.0283
-
-> bandas_dist <- c(0, 400, 700, 1000, 1250, 1500)
-
-> stopifnot(`par de estaciones a 0 m` = all(distancias$metros > 
-+     0))
-
-> det_durante <- map_dfr(seq_len(nrow(terminados)), 
-+     function(k) {
-+         ev <- terminados[k, ]
-+         estim .... [TRUNCATED] 
-
-> summarise(inner_join(summarise(filter(det_durante, 
-+     !excluida, metros <= 1000), chk = sum(exceso)/first(esperado .... [TRUNCATED] 
 # A tibble: 1 × 2
       n max_dif
   <int>   <dbl>
 1    18       0
-
-> eventos_det <- distinct(det_durante, estacion, desde, 
-+     esperado)
-
-> grilla <- left_join(cross_join(left_join(eventos_det, 
-+     select(terminados, estacion, desde, estacion_id), by = c( .... [TRUNCATED] 
-
-> perfil_radio <- function(sacar, balanceado = TRUE) {
-+     absorcion <- summarise(mutate(filter(det_durante, !{
-+      .... [TRUNCATED] 
-
-> perfil_radio(excluida)
 # A tibble: 5 × 7
   banda              con_dato banda_med banda_agr acum_med con_acum acum_agr
   <fct>                 <int>     <dbl>     <dbl>    <dbl>    <int>    <dbl>
@@ -413,8 +235,6 @@ date (2): desde, hasta
 3 (700,1e+03]              11   0.0836     0.117    0.359        11   0.314 
 4 (1e+03,1.25e+03]         11  -0.0533    -0.0721   0.336        11   0.242 
 5 (1.25e+03,1.5e+03]       11  -0.00691   -0.0519   0.352        11   0.190 
-
-> perfil_radio(excluida, FALSE)
 # A tibble: 5 × 7
   banda              con_dato banda_med banda_agr acum_med con_acum acum_agr
   <fct>                 <int>     <dbl>     <dbl>    <dbl>    <int>    <dbl>
@@ -423,8 +243,6 @@ date (2): desde, hasta
 3 (700,1e+03]              15    0.0836    0.102     0.359       12   0.319 
 4 (1e+03,1.25e+03]         16   -0.0319   -0.0119    0.336       11   0.242 
 5 (1.25e+03,1.5e+03]       17    0        -0.0178    0.352       11   0.190 
-
-> perfil_radio(cerrada)
 # A tibble: 5 × 7
   banda              con_dato banda_med banda_agr acum_med con_acum acum_agr
   <fct>                 <int>     <dbl>     <dbl>    <dbl>    <int>    <dbl>
@@ -433,37 +251,18 @@ date (2): desde, hasta
 3 (700,1e+03]              18   0.138      0.150     0.724       18   0.572 
 4 (1e+03,1.25e+03]         18   0.00248    0.0123    0.710       18   0.584 
 5 (1.25e+03,1.5e+03]       18  -0.00346    0.0465    0.798       18   0.631 
-
-> premisa <- function(det) {
-+     arrange(summarise(mutate(filter(det, excluida, !cerrada), 
-+         tipo = case_when .... [TRUNCATED] 
-
-> premisa(det_durante)
 # A tibble: 3 × 6
   tipo           estaciones eventos exceso_pax exceso_pct positivas
   <chr>               <int>   <int>      <dbl>      <dbl>     <dbl>
 1 base y ventana         32       6     14488.     0.0813     0.75 
 2 solo base               7       1      -991.    -0.0233     0.429
 3 solo ventana           39      11     24297.     0.120      0.821
-
-> det_post12 <- map_dfr(seq_len(nrow(terminados)), function(k) {
-+     ev <- terminados[k, ]
-+     map_dfr(1:2, function .... [TRUNCATED] 
-
-> premisa(det_post12)
 # A tibble: 3 × 6
   tipo           estaciones eventos exceso_pax exceso_pct positivas
   <chr>               <int>   <int>      <dbl>      <dbl>     <dbl>
 1 base y ventana         34       3       350.    0.00183     0.735
 2 solo base              44       6    -15970.   -0.0671      0.318
 3 solo ventana           75       9     82033.    0.224       0.853
-
-> post <- map_dfr(seq_len(nrow(terminados)), function(k) {
-+     ev <- terminados[k, ]
-+     fin <- min(ev$hasta + largo .... [TRUNCATED] 
-
-> print(select(post, linea, estacion, desde, dias, base, 
-+     nivel, crudo, recuperado, recuperado_linea, recuperado_m .... [TRUNCATED] 
 # A tibble: 19 × 17
    linea estacion           desde       dias   base  nivel crudo recuperado recuperado_linea recuperado_med vecinas_pct n_lejos peso_max n_linea n_vec n_vec_todas sucio
    <chr> <chr>              <date>     <dbl>  <dbl>  <dbl> <dbl>      <dbl>            <dbl>          <dbl>       <dbl>   <int>    <dbl>   <int> <int>       <int> <lgl>
@@ -486,40 +285,20 @@ date (2): desde, hasta
 17 A     CONGRESO           2025-11-10   124  7142.  5069. 0.710      0.752            0.750          0.751     0.0418       19   0.349        5     3           6 TRUE 
 18 B     MALABIA            2025-12-09   128  9106   8185. 0.899      0.838            0.878          0.838    -0.00681       5   0.402        6     1           1 FALSE
 19 A     PIEDRAS            2026-01-12   145  2726.  2668. 0.979      0.796            0.784          0.751     0.0801       12   0.464        7     6          14 TRUE 
-
-> summarise(post, n = n(), rec_med = median(recuperado), 
-+     p25 = quantile(recuperado, 0.25), p75 = quantile(recuper .... [TRUNCATED] 
 # A tibble: 1 × 7
       n rec_med   p25   p75 rec_linea_med rec_robusto_med crudo_med
   <int>   <dbl> <dbl> <dbl>         <dbl>           <dbl>     <dbl>
 1    19   0.830 0.764 0.913         0.813           0.838     0.899
-
-> cor(post$recuperado, post$recuperado_linea)
 [1] 0.8754401
-
-> summarise(post, n = n(), rec_med = median(recuperado), 
-+     .by = sucio)
 # A tibble: 2 × 3
   sucio     n rec_med
   <lgl> <int>   <dbl>
 1 FALSE     9   0.766
 2 TRUE     10   0.887
-
-> summarise(mutate(post, perdidos = (base * control - 
-+     nivel) * dias_tramo), total = sum(perdidos), por_evento_med .... [TRUNCATED] 
 # A tibble: 1 × 2
      total por_evento_med
      <dbl>          <dbl>
 1 1174163.         59352.
-
-> curva <- map_dfr(seq_len(nrow(terminados)), function(k) {
-+     ev <- terminados[k, ]
-+     map_dfr(1:semanas, functio .... [TRUNCATED] 
-
-> curva <- mutate(curva, tramo = tramo_gap(gap))
-
-> print(summarise(curva, n = n(), crudo_med = median(crudo), 
-+     rec_med = median(recuperado), rec_linea_med = median .... [TRUNCATED] 
 # A tibble: 24 × 9
    semana     n crudo_med rec_med rec_linea_med rec_robusto_med vecinas_med gap_min gap_max
     <int> <int>     <dbl>   <dbl>         <dbl>           <dbl>       <dbl>   <dbl>   <dbl>
@@ -547,12 +326,6 @@ date (2): desde, hasta
 22     22    18     1.00    0.996         1.00            0.988     0.0178    228.     362.
 23     23    18     1.01    0.947         0.987           0.933     0.0264    234.     368.
 24     24    17     1.03    0.957         1.01            0.965    -0.00109   242.     376.
-
-> piso_tramo <- summarise(placebo, piso = median(recuperado), 
-+     .by = tramo)
-
-> print(summarise(left_join(curva, piso_tramo, by = "tramo"), 
-+     n = n(), tramos = n_distinct(tramo), rec_med = medi .... [TRUNCATED] 
 # A tibble: 24 × 7
    semana     n tramos rec_med piso_med piso_min piso_max
     <int> <int>  <int>   <dbl>    <dbl>    <dbl>    <dbl>
@@ -580,18 +353,6 @@ date (2): desde, hasta
 22     22    18      3   0.996     1.02    1.01      1.07
 23     23    18      3   0.947     1.02    1.01      1.07
 24     24    17      2   0.957     1.02    1.01      1.02
-
-> completos <- filter(count(curva, estacion, desde), 
-+     n == semanas)
-
-> balanceada <- semi_join(curva, completos, by = c("estacion", 
-+     "desde"))
-
-> en_dic <- function(df) mutate(df, dic = month(hasta + 
-+     7 * semana - 3) == 12)
-
-> summarise(filter(en_dic(curva), dic), n = n(), semana_min = min(semana), 
-+     semana_max = max(semana), .by = c(esta .... [TRUNCATED] 
 # A tibble: 4 × 5
   estacion       desde          n semana_min semana_max
   <chr>          <date>     <int>      <int>      <int>
@@ -599,15 +360,6 @@ date (2): desde, hasta
 2 PASTEUR        2024-04-03     5         20         24
 3 CARLOS GARDEL  2025-08-25     4          1          4
 4 RIO DE JANEIRO 2025-10-06     3          1          3
-
-> dic_semana <- function(df) mutate(filter(summarise(en_dic(df), 
-+     n = n(), en_dic = sum(dic), rec_med = median(rec .... [TRUNCATED] 
-
-> dic_curva <- dic_semana(curva)
-
-> dic_bal <- dic_semana(balanceada)
-
-> print(dic_curva, n = Inf)
 # A tibble: 13 × 8
    semana     n en_dic rec_med dic_med resto_med       dif     mueve
     <int> <int>  <int>   <dbl>   <dbl>     <dbl>     <dbl>     <dbl>
@@ -624,8 +376,6 @@ date (2): desde, hasta
 11     22    18      1   0.996   1.03      0.988  0.0440   -0.00744 
 12     23    18      1   0.947   1.16      0.927  0.228    -0.0197  
 13     24    17      1   0.957   0.957     0.945  0.0114   -0.0114  
-
-> print(dic_bal, n = Inf)
 # A tibble: 13 × 8
    semana     n en_dic rec_med dic_med resto_med      dif    mueve
     <int> <int>  <int>   <dbl>   <dbl>     <dbl>    <dbl>    <dbl>
@@ -642,17 +392,11 @@ date (2): desde, hasta
 11     22    17      1   1.00    1.03      0.996  0.0365  -0.00744
 12     23    17      1   0.966   1.16      0.947  0.208   -0.0197 
 13     24    17      1   0.957   0.957     0.945  0.0114  -0.0114 
-
-> summarise(bind_rows(curva = dic_curva, balanceada = dic_bal, 
-+     .id = "serie"), semanas = n(), dif_med = median(di .... [TRUNCATED] 
 # A tibble: 2 × 6
   serie      semanas dif_med   dif_min dif_max mueve_max
   <chr>        <int>   <dbl>     <dbl>   <dbl>     <dbl>
 1 curva           13  0.0475 -0.000545   0.387    0.0247
 2 balanceada      13  0.0432 -0.0143     0.375    0.0314
-
-> mutate(summarise(filter(mutate(en_dic(curva), residuo = recuperado - 
-+     median(recuperado), .by = semana), any(dic .... [TRUNCATED] 
 # A tibble: 4 × 7
   estacion       desde      semanas_dic res_dic semanas_resto res_resto  efecto
   <chr>          <date>           <int>   <dbl>         <int>     <dbl>   <dbl>
@@ -660,17 +404,6 @@ date (2): desde, hasta
 2 PASTEUR        2024-04-03           5  0.0365            19  0.000703  0.0358
 3 CARLOS GARDEL  2025-08-25           4  0.167             20 -0.0513    0.219 
 4 RIO DE JANEIRO 2025-10-06           3  0.0163            21  0.0559   -0.0396
-
-> set.seed(2026)
-
-> boot <- map_dfr(1:1000, function(i) {
-+     mutate(summarise(inner_join(slice_sample(select(completos, 
-+         esta .... [TRUNCATED] 
-
-> bandas <- left_join(summarise(boot, lo = quantile(rec_med, 
-+     0.05), hi = quantile(rec_med, 0.95), .by = semana),  .... [TRUNCATED] 
-
-> print(bandas, n = Inf)
 # A tibble: 24 × 4
    semana    lo    hi rec_med
     <int> <dbl> <dbl>   <dbl>
@@ -698,14 +431,6 @@ date (2): desde, hasta
 22     22 0.893 1.05    1.00 
 23     23 0.876 1.02    0.966
 24     24 0.875 1.01    0.957
-
-> pendiente <- function(s, v, a, b) {
-+     k <- between(s, a, b)
-+     unname(coef(lm(v[k] ~ s[k]))[2])
-+ }
-
-> summarise(pivot_longer(mutate(summarise(boot, p_01_08 = pendiente(semana, 
-+     rec_med, 1, 8), p_09_16 = pendiente(s .... [TRUNCATED] 
 # A tibble: 5 × 5
   medida               lo      med       hi positivas
   <chr>             <dbl>    <dbl>    <dbl>     <dbl>
@@ -714,12 +439,6 @@ date (2): desde, hasta
 3 p_17_24        0.000877  0.00850  0.0166      0.981
 4 d_09_menos_01 -0.0344   -0.0175  -0.00406     0.011
 5 d_17_menos_09 -0.00234   0.00631  0.0175      0.888
-
-> ggplot(bandas, aes(semana)) + geom_hline(yintercept = 1, 
-+     linewidth = 0.3) + geom_ribbon(aes(ymin = lo, ymax = h .... [TRUNCATED] 
-
-> print(summarise(curva, n = n(), con_vecinas = sum(!is.na(vecinas_pct)), 
-+     vecinas_med = median(vecinas_pct, na.rm .... [TRUNCATED] 
 # A tibble: 24 × 6
    semana     n con_vecinas vecinas_med       p25      p75
     <int> <int>       <int>       <dbl>     <dbl>    <dbl>
@@ -747,12 +466,6 @@ date (2): desde, hasta
 22     22    18          16     0.0178  -0.0205    0.0904 
 23     23    18          16     0.0264  -0.0344    0.0827 
 24     24    17          16    -0.00109 -0.0440    0.0799 
-
-> completos_vec <- filter(count(filter(curva, !is.na(absorbe_1000), 
-+     !is.na(absorbe_anillo)), estacion, desde), n  .... [TRUNCATED] 
-
-> print(mutate(agregar(semi_join(curva, completos_vec, 
-+     by = c("estacion", "desde")), semana), sin_ubicar = defici .... [TRUNCATED] 
 # A tibble: 24 × 7
    semana     n deficit_agr vecinas_agr todas_agr anillo_agr sin_ubicar
     <int> <int>       <dbl>       <dbl>     <dbl>      <dbl>      <dbl>
@@ -780,26 +493,11 @@ date (2): desde, hasta
 22     22    14      0.0148     0.139     0.0336     0.106      -0.229 
 23     23    14      0.0632     0.0875    0.00255    0.0647     -0.0890
 24     24    14      0.0749     0.0562   -0.0234     0.0538     -0.0351
-
-> select(filter(curva, semana == 1, is.na(absorbe_1000)), 
-+     estacion, desde, n_vec, n_vec_todas)
 # A tibble: 2 × 4
   estacion desde      n_vec n_vec_todas
   <chr>    <date>     <int>       <int>
 1 URUGUAY  2025-09-15     0           9
 2 LORIA    2025-10-20     0           4
-
-> ventana_interanual <- function(ev) {
-+     a <- ev$hasta + 1
-+     b <- min(a + largo - 1, fin_serie)
-+     if (b - a  .... [TRUNCATED] 
-
-> interanual <- map_dfr(seq_len(nrow(terminados)), function(k) {
-+     ev <- terminados[k, ]
-+     v <- ventana_interanu .... [TRUNCATED] 
-
-> print(select(interanual, linea, estacion, desde, anios, 
-+     base, nivel, crudo, recuperado, recuperado_linea, n_lej .... [TRUNCATED] 
 # A tibble: 12 × 11
    linea estacion             desde      anios    base  nivel crudo recuperado recuperado_linea n_lejos n_linea
    <chr> <chr>                <date>     <chr>   <dbl>  <dbl> <dbl>      <dbl>            <dbl>   <int>   <int>
@@ -815,12 +513,6 @@ date (2): desde, hasta
 10 A     LORIA                2025-10-20 104     4482.  3176. 0.709      0.761            0.778      11       6
 11 B     MALABIA              2025-12-09 52+104  9208.  8185. 0.889      0.860            0.891      14       7
 12 A     PIEDRAS              2026-01-12 52+104  3476.  2668. 0.768      0.824            0.782      11       9
-
-> comparacion <- inner_join(select(post, estacion, desde, 
-+     previo = recuperado), select(interanual, estacion, desd .... [TRUNCATED] 
-
-> print(arrange(mutate(comparacion, dif = inter - previo), 
-+     dif), n = Inf)
 # A tibble: 11 × 6
    estacion         desde      previo anios  inter     dif
    <chr>            <date>      <dbl> <chr>  <dbl>   <dbl>
@@ -835,23 +527,14 @@ date (2): desde, hasta
  9 PASTEUR          2024-04-03  0.830 52     0.872  0.0419
 10 PUEYRREDON       2025-01-07  0.630 104    0.747  0.117 
 11 PLAZA ITALIA     2025-08-11  0.722 104    0.900  0.178 
-
-> summarise(comparacion, r = cor(previo, inter), n = n(), 
-+     previo_med = median(previo), inter_med = median(inter), .... [TRUNCATED] 
 # A tibble: 1 × 5
       r     n previo_med inter_med dif_med
   <dbl> <int>      <dbl>     <dbl>   <dbl>
 1 0.408    11      0.838     0.808  0.0221
-
-> summarise(post, rho = cor(dias, recuperado, method = "spearman"), 
-+     rho_linea = cor(dias, recuperado_linea, metho .... [TRUNCATED] 
 # A tibble: 1 × 3
      rho rho_linea     n
    <dbl>     <dbl> <int>
 1 0.0509    -0.112    19
-
-> summarise(filter(curva, semana %in% c(4, 8, 12, 16)), 
-+     rho = cor(dias, recuperado, method = "spearman"), n = n() .... [TRUNCATED] 
 # A tibble: 4 × 3
   semana     rho     n
    <int>   <dbl> <int>
@@ -859,18 +542,6 @@ date (2): desde, hasta
 2      8 -0.0851    19
 3     12  0.161     19
 4     16  0.280     19
-
-> f_red <- function(linea_ev, pre, vent) {
-+     t <- mutate(filter(serie, fecha %in% c(pre, vent), linea != 
-+          .... [TRUNCATED] 
-
-> sin_d <- seq(as.Date("2024-01-08"), as.Date("2024-03-06"), 
-+     by = "day")
-
-> filter(map_dfr(seq_len(nrow(terminados)), function(k) {
-+     ev <- terminados[k, ]
-+     v <- ventana_interanual(ev)
- .... [TRUNCATED] 
 # A tibble: 5 × 5
   estacion         linea dias_sin_d  f_05 f_por_estacion
   <chr>            <chr>      <int> <dbl>          <dbl>
@@ -879,12 +550,6 @@ date (2): desde, hasta
 3 CARLOS GARDEL    B             25 0.880          0.817
 4 RIO DE JANEIRO   A             36 1.01           0.963
 5 LORIA            A             52 1.08           0.868
-
-> jujuy <- filter(terminados, estacion == "JUJUY")
-
-> map_dfr(12:24, function(w) {
-+     vent <- seq(jujuy$hasta + 7 * (w - 1) + 1, jujuy$hasta + 
-+         7 * w, by = "da ..." ... [TRUNCATED] 
 # A tibble: 13 × 4
    semana dias_sin_d  f_05 f_por_estacion
     <int>      <int> <dbl>          <dbl>
