@@ -290,6 +290,24 @@ placebo_mes |>
   arrange(desc(rec_med)) |>
   print(n = Inf)
 
+# diciembre solo, evento por evento: ¿lo cargan las comerciales o es general?
+# Con el año: amontonados en un diciembre puede ser de ese mes y no del mes
+placebo_mes |>
+  filter(mes_vent == 12) |>
+  summarise(semanas = n(), rec_med = median(recuperado), gap_min = min(gap), gap_max = max(gap),
+            anio = paste(unique(year(desde + 7 * semana + 3)), collapse = "+"),
+            .by = c(estacion, desde)) |>
+  arrange(desc(rec_med))
+
+# test: ¿mes o gap? Si es el mes, dentro del mismo tramo diciembre lee alto y
+# el resto cerca de 1
+placebo_mes |>
+  mutate(dic = mes_vent == 12) |>
+  summarise(n = n(), eventos = n_distinct(estacion, desde), rec_med = median(recuperado),
+            .by = c(tramo, dic)) |>
+  arrange(tramo, dic) |>
+  print(n = Inf)
+
 # hasta dónde llega el placebo en cada evento
 placebo |> summarise(gap_max = max(gap), .by = c(estacion, desde)) |> arrange(gap_max) |> print(n = Inf)
 
@@ -369,6 +387,9 @@ agregar(durante, NULL)
 # cerradas (la vieja) y con la exclusión del control. Bitácora, "Segunda
 # revisión externa".
 bandas_dist <- c(0, 400, 700, 1000, 1250, 1500)
+# cut() deja afuera los 0 m y vec los cuenta. Hoy el par más cercano está a
+# 11 m: si aparece uno a 0, que frene
+stopifnot("par de estaciones a 0 m" = all(distancias$metros > 0))
 
 det_durante <- map_dfr(seq_len(nrow(terminados)), function(k) {
   ev <- terminados[k, ]
@@ -516,6 +537,38 @@ curva |>
 # bootstrap por evento, panel balanceado: los que tienen las 24 semanas
 completos  <- curva |> count(estacion, desde) |> filter(n == semanas)
 balanceada <- semi_join(curva, completos, by = c("estacion", "desde"))
+
+# test: ¿las semanas de la curva con la ventana en diciembre están más arriba
+# que las otras de su misma semana? dif compara unas contra otras; mueve es
+# cuánto cambia la mediana publicada sin ellas. Bitácora, "es diciembre".
+en_dic <- \(df) mutate(df, dic = month(hasta + 7 * semana - 3) == 12)
+en_dic(curva) |>
+  filter(dic) |>
+  summarise(n = n(), semana_min = min(semana), semana_max = max(semana), .by = c(estacion, desde))
+dic_semana <- function(df) en_dic(df) |>
+  summarise(n = n(), en_dic = sum(dic), rec_med = median(recuperado),
+            dic_med = median(recuperado[dic]), resto_med = median(recuperado[!dic]), .by = semana) |>
+  filter(en_dic > 0) |>
+  mutate(dif = dic_med - resto_med, mueve = resto_med - rec_med)
+dic_curva <- dic_semana(curva)
+dic_bal   <- dic_semana(balanceada)
+print(dic_curva, n = Inf)
+print(dic_bal, n = Inf)
+# lo que decide: la mediana de las diferencias sobre las semanas afectadas
+bind_rows(curva = dic_curva, balanceada = dic_bal, .id = "serie") |>
+  summarise(semanas = n(), dif_med = median(dif), dif_min = min(dif), dif_max = max(dif),
+            mueve_max = max(abs(mueve)), .by = serie)
+
+# test: ¿diciembre o eventos rápidos? Residuo de cada evento contra la mediana
+# de su semana, en todas sus semanas. Arriba también fuera de diciembre: es el
+# evento. En la mediana afuera y arriba adentro: es el mes. Contra las semanas
+# vecinas no sirve: en Carlos Gardel y Río serían la parte empinada
+en_dic(curva) |>
+  mutate(residuo = recuperado - median(recuperado), .by = semana) |>
+  filter(any(dic), .by = c(estacion, desde)) |>
+  summarise(semanas_dic = sum(dic), res_dic = median(residuo[dic]),
+            semanas_resto = sum(!dic), res_resto = median(residuo[!dic]), .by = c(estacion, desde)) |>
+  mutate(efecto = res_dic - res_resto)
 
 set.seed(2026)
 boot <- map_dfr(1:1000, function(i) {
