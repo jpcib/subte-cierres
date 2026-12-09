@@ -3,7 +3,7 @@
 Análisis de los cierres prolongados de estaciones del subte de Buenos Aires a
 partir de los datos públicos de molinetes.
 
-## Las tres preguntas
+## Tres preguntas
 
 ### 1. ¿Cuándo estuvo cerrada cada estación?
 
