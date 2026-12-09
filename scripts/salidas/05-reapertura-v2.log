@@ -227,30 +227,30 @@ date (2): desde, hasta
       n max_dif
   <int>   <dbl>
 1    18       0
-# A tibble: 5 × 7
-  banda              con_dato banda_med banda_agr acum_med con_acum acum_agr
-  <fct>                 <int>     <dbl>     <dbl>    <dbl>    <int>    <dbl>
-1 (0,400]                  11   0          0.0680   0            11   0.0680
-2 (400,700]                11   0.0799     0.129    0.0799       11   0.197 
-3 (700,1e+03]              11   0.0836     0.117    0.359        11   0.314 
-4 (1e+03,1.25e+03]         11  -0.0533    -0.0721   0.336        11   0.242 
-5 (1.25e+03,1.5e+03]       11  -0.00691   -0.0519   0.352        11   0.190 
-# A tibble: 5 × 7
-  banda              con_dato banda_med banda_agr acum_med con_acum acum_agr
-  <fct>                 <int>     <dbl>     <dbl>    <dbl>    <int>    <dbl>
-1 (0,400]                  17    0         0.0409    0           17   0.0409
-2 (400,700]                16    0.282     0.245     0.252       15   0.251 
-3 (700,1e+03]              15    0.0836    0.102     0.359       12   0.319 
-4 (1e+03,1.25e+03]         16   -0.0319   -0.0119    0.336       11   0.242 
-5 (1.25e+03,1.5e+03]       17    0        -0.0178    0.352       11   0.190 
-# A tibble: 5 × 7
-  banda              con_dato banda_med banda_agr acum_med con_acum acum_agr
-  <fct>                 <int>     <dbl>     <dbl>    <dbl>    <int>    <dbl>
-1 (0,400]                  18   0          0.0561    0           18   0.0561
-2 (400,700]                18   0.386      0.366     0.386       18   0.422 
-3 (700,1e+03]              18   0.138      0.150     0.724       18   0.572 
-4 (1e+03,1.25e+03]         18   0.00248    0.0123    0.710       18   0.584 
-5 (1.25e+03,1.5e+03]       18  -0.00346    0.0465    0.798       18   0.631 
+# A tibble: 5 × 8
+  banda              con_dato sin_estacion banda_med banda_agr acum_med con_acum acum_agr
+  <fct>                 <int>        <int>     <dbl>     <dbl>    <dbl>    <int>    <dbl>
+1 (0,400]                  11            7   0          0.0680   0            11   0.0680
+2 (400,700]                11            2   0.0799     0.129    0.0799       11   0.197 
+3 (700,1e+03]              11            2   0.0836     0.117    0.359        11   0.314 
+4 (1e+03,1.25e+03]         11            1  -0.0533    -0.0721   0.336        11   0.242 
+5 (1.25e+03,1.5e+03]       11            2  -0.00691   -0.0519   0.352        11   0.190 
+# A tibble: 5 × 8
+  banda              con_dato sin_estacion banda_med banda_agr acum_med con_acum acum_agr
+  <fct>                 <int>        <int>     <dbl>     <dbl>    <dbl>    <int>    <dbl>
+1 (0,400]                  17           13    0         0.0409    0           17   0.0409
+2 (400,700]                16            2    0.282     0.245     0.252       15   0.251 
+3 (700,1e+03]              15            3    0.0836    0.102     0.359       12   0.319 
+4 (1e+03,1.25e+03]         16            1   -0.0319   -0.0119    0.336       11   0.242 
+5 (1.25e+03,1.5e+03]       17            3    0        -0.0178    0.352       11   0.190 
+# A tibble: 5 × 8
+  banda              con_dato sin_estacion banda_med banda_agr acum_med con_acum acum_agr
+  <fct>                 <int>        <int>     <dbl>     <dbl>    <dbl>    <int>    <dbl>
+1 (0,400]                  18           12   0          0.0561    0           18   0.0561
+2 (400,700]                18            2   0.386      0.366     0.386       18   0.422 
+3 (700,1e+03]              18            3   0.138      0.150     0.724       18   0.572 
+4 (1e+03,1.25e+03]         18            1   0.00248    0.0123    0.710       18   0.584 
+5 (1.25e+03,1.5e+03]       18            2  -0.00346    0.0465    0.798       18   0.631 
 # A tibble: 3 × 6
   tipo           estaciones eventos exceso_pax exceso_pct positivas
   <chr>               <int>   <int>      <dbl>      <dbl>     <dbl>

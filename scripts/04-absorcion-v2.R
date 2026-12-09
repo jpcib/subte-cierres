@@ -85,7 +85,9 @@ grilla <- eventos_det |>
             by = c("estacion_id", "banda"))
 
 # balanceado: solo eventos con dato en todas las bandas, para que el
-# acumulado no cambie de muestra entre radios
+# acumulado no cambie de muestra entre radios. `sin_estacion` son los ceros
+# estructurales: la banda no tiene ninguna estación en el mapa, así que ese
+# cero no es una medición. Sin eso, (0,400] no se puede leer.
 perfil_radio <- function(sacar, balanceado = TRUE) {
   absorcion <- det_durante |>
     filter(!{{ sacar }}) |>
@@ -97,7 +99,8 @@ perfil_radio <- function(sacar, balanceado = TRUE) {
     arrange(estacion, desde, banda) |>
     mutate(acum = cumsum(abs_banda), .by = c(estacion, desde)) |>
     filter(!balanceado | all(!is.na(abs_banda)), .by = c(estacion, desde)) |>
-    summarise(con_dato = sum(!is.na(abs_banda)), banda_med = median(abs_banda, na.rm = TRUE),
+    summarise(con_dato = sum(!is.na(abs_banda)), sin_estacion = sum(is.na(hay)),
+              banda_med = median(abs_banda, na.rm = TRUE),
               banda_agr = sum((abs_banda * esperado)[!is.na(abs_banda)]) / sum(esperado[!is.na(abs_banda)]),
               acum_med = median(acum, na.rm = TRUE), con_acum = sum(!is.na(acum)),
               acum_agr = sum((acum * esperado)[!is.na(acum)]) / sum(esperado[!is.na(acum)]),
@@ -235,8 +238,9 @@ serie |>
   pivot_wider(names_from = anio, values_from = pax) |>
   arrange(mes) |> print(n = Inf)
 
-# Salto de 15 a 20% entre 2023 y 2024 y después plano. La tarifa subió de $125
-# en febrero a $832 en diciembre de 2024:
+# Caída de 15 a 20% de 2023 a 2024, y recuperación parcial en 2025: junio va
+# de 621k a 761k y mayo de 637k a 709k. No queda plano. La tarifa subió de
+# $125 en febrero a $832 en diciembre de 2024:
 # https://observatoriociudad.org/informe-sobre-la-evoluci%C3%B3n-de-pasajeros-y-la-tarifa-del-subte-de-la-ciudad-de-buenos-aires-en-la-%C3%BAltima-d%C3%A9cada-2015-2025/
 
 

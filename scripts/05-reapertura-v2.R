@@ -230,7 +230,9 @@ grilla <- eventos_det |>
             by = c("estacion_id", "banda"))
 
 # balanceado: solo eventos con dato en todas las bandas, para que el
-# acumulado no cambie de muestra entre radios
+# acumulado no cambie de muestra entre radios. `sin_estacion` son los ceros
+# estructurales: la banda no tiene ninguna estación en el mapa, así que ese
+# cero no es una medición. Sin eso, (0,400] no se puede leer.
 perfil_radio <- function(sacar, balanceado = TRUE) {
   absorcion <- det_durante |>
     filter(!{{ sacar }}) |>
@@ -242,7 +244,8 @@ perfil_radio <- function(sacar, balanceado = TRUE) {
     arrange(estacion, desde, banda) |>
     mutate(acum = cumsum(abs_banda), .by = c(estacion, desde)) |>
     filter(!balanceado | all(!is.na(abs_banda)), .by = c(estacion, desde)) |>
-    summarise(con_dato = sum(!is.na(abs_banda)), banda_med = median(abs_banda, na.rm = TRUE),
+    summarise(con_dato = sum(!is.na(abs_banda)), sin_estacion = sum(is.na(hay)),
+              banda_med = median(abs_banda, na.rm = TRUE),
               banda_agr = sum((abs_banda * esperado)[!is.na(abs_banda)]) / sum(esperado[!is.na(abs_banda)]),
               acum_med = median(acum, na.rm = TRUE), con_acum = sum(!is.na(acum)),
               acum_agr = sum((acum * esperado)[!is.na(acum)]) / sum(esperado[!is.na(acum)]),
