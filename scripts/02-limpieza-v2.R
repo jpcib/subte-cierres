@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # 02-limpieza.R — de los csv de molinetes a un panel estación × día.
 #
-# Problemas del origen, encontrados a mano (ver notas/bitacora.md):
+# Problemas del origen, encontrados a mano (ver notas/bitacora_01.md):
 #   - cada línea viene citada entera: "FECHA;DESDE;...", así que un parser que
 #     respete comillas lee una sola columna. Se lee con quote = "".
 #   - el separador es ";" en todos los archivos.
@@ -18,10 +18,7 @@
 #   - columnas extra (fuente, origen) en 5 archivos: se ignoran.
 #   - filas y estaciones basura: ver descartar abajo.
 #
-# Se agrega ADENTRO del loop. Las 50 millones de filas nunca existen juntas:
-# el pico de memoria es un archivo.
-#
-# No detecta cierres: eso va en el post.
+# Se agrega ADENTRO del loop. Las 50 millones de filas no se cargan juntas.
 # ---------------------------------------------------------------------------
 
 library(tidyverse)

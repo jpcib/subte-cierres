@@ -1,9 +1,9 @@
 # DEPRECADO. Lo reemplaza scripts/05-reapertura-v2.R.
-# El contrafáctico de red se rompe cuando falta una línea: bitácora v2,
+# El contrafáctico de red se rompe cuando falta una línea: notas/bitacora_02.md,
 # "El hueco de la D". Queda porque las entradas viejas citan sus secciones.
 
 # Etapa 3: cuando la estación reabre, ¿vuelve la misma cantidad de gente?
-# El relato y los resultados están en notas/bitacora.md, entradas del
+# El relato y los resultados están en notas/bitacora_01.md, entradas del
 # 2026-12-04 "Etapa 3: cuando la estación reabre" y 2026-12-04 (seguimiento)
 # "La curva no tiene asíntota adentro del panel".
 

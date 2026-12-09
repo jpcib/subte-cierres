@@ -1,6 +1,6 @@
 # Chequeo aparte del 05-reapertura-v2: desglose por evento de la absorción en
 # entradas en las semanas 1 y 2 después de la reapertura. Es el de la tabla de
-# Uruguay en notas/bitacora-v2.md, "Revisión externa del v2", resultados.
+# Uruguay en notas/bitacora_02.md, "Revisión externa del v2", resultados.
 #
 # Copia del scratchpad (sem12.R). Lo único que cambia es el setup: allá
 # cargaba un recorte del v2 hecho con sed; acá carga R/setup.R, el mismo que
