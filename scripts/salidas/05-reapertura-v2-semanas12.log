@@ -1,0 +1,38 @@
+# Salida de consola de sem12.R (scratchpad), 2026-12-08, contra el v2 con gap
+# en valor absoluto. No se guardó a archivo al correrlo: copiada textual de la
+# consola. Mismo código que scripts/05-reapertura-v2-semanas12.R.
+
+# A tibble: 19 × 9
+   estacion           esperado faltan n_vec n_vec_todas vec_pax todas_pax  an_pax vecinas_pct
+   <chr>                 <dbl>  <dbl> <int>       <int>   <dbl>     <dbl>   <dbl>       <dbl>
+ 1 URUGUAY               5716.   88.4     0           9     NA     12149. -1121.      NA     
+ 2 PUEYRREDON            8723. 3967.      9           9  -4910.    -4910.  -754.      -0.0769
+ 3 SCALABRINI ORTIZ      4619.  715.      1           2    753.     3746.   224.       0.116 
+ 4 GENERAL SAN MARTIN    3209. 1381.      7           7  -3727.    -3727.  -523.      -0.0784
+ 5 RIO DE JANEIRO        6254. 2018.      1           2    754.     2472.  -156.       0.0877
+ 6 CASTRO BARROS         7747. 3068.      2           3    277.     2339. -2841.       0.0156
+ 7 BULNES                8971. 2035.      2           2   1918.     1918.  -536.       0.162 
+ 8 JUJUY                 2496.  838.      5           5   1529.     1529.   916.       0.0815
+ 9 LORIA                 2966.  507.      0           4     NA      1485.   -81.6     NA     
+10 LIMA                  3398. 1161.     17          17   1363.     1363.  1885.       0.0177
+11 CONGRESO              6674. 1649.      3           6    494.    -1185.    26.2      0.0466
+12 PLAZA ITALIA          6926. 2035.      2           2   1180.     1180.   -22.6      0.0821
+13 PALERMO               9983. 2406.      1           2   1199.     1061.    NA        0.182 
+14 CARLOS GARDEL         9035. 1888.      2           6   1328.     1047.  -849.       0.138 
+15 PIEDRAS               3681. 1201.      6          14   3378.      925.  7326.       0.0886
+16 AGUERO                4165. 1001.      3           4   1275.      842. -1260.       0.0802
+17 ACOYTE               10655. 3282.      1           2   -166.     -699.  -876.      -0.0165
+18 MALABIA              10709. 3022.      1           1    411.      411.  -149.       0.0428
+19 PASTEUR               5642. 1419.      5          10    915.     -267.  2721.       0.0342
+
+agregado por semana: todos los eventos con cuenta vieja, vs sin Uruguay/Loria
+# A tibble: 2 × 5
+  semana     n faltan  todas share_todas
+   <int> <int>  <dbl>  <dbl>       <dbl>
+1      1    19 33682. 21678.       0.644
+2      2    19 23820. 21266.       0.893
+# A tibble: 2 × 5
+  semana     n share_todas share_nueva share_anillo
+   <int> <int>       <dbl>       <dbl>        <dbl>
+1      1    17       0.243       0.241        0.155
+2      2    17       0.223       0.237        0.199
