@@ -1,7 +1,4 @@
-# Salida de consola de sem12.R (scratchpad), 2026-12-08, contra el v2 con gap
-# en valor absoluto. No se guardó a archivo al correrlo: copiada textual de la
-# consola. Mismo código que scripts/05-reapertura-v2-semanas12.R.
-
+[1] 20
 # A tibble: 19 × 9
    estacion           esperado faltan n_vec n_vec_todas vec_pax todas_pax  an_pax vecinas_pct
    <chr>                 <dbl>  <dbl> <int>       <int>   <dbl>     <dbl>   <dbl>       <dbl>
