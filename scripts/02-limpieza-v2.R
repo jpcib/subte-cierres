@@ -54,8 +54,8 @@ encabezados <- tibble(
 )
 unique(encabezados$header)
 
-dir.create("notas", showWarnings = FALSE)
-write_csv(encabezados, "notas/encabezados.csv")
+dir.create("scripts/salidas", showWarnings = FALSE, recursive = TRUE)
+write_csv(encabezados, "scripts/salidas/encabezados.csv")
 
 
 resultados <- map(archivos, function(a) {
@@ -142,7 +142,7 @@ panel_x_archivo <- map_dfr(resultados, "panel")
 molinete_dia    <- map_dfr(resultados, "molinetes")
 fechas          <- map_dfr(resultados, "fechas")
 
-write_csv(fechas, "notas/fechas.csv")
+write_csv(fechas, "scripts/salidas/fechas.csv")
 
 # Panel ---------------------------------------------------------------------
 panel <- panel_x_archivo |>
