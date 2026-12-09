@@ -3,14 +3,11 @@
 # Uruguay en notas/bitacora-v2.md, "Revisión externa del v2", resultados.
 #
 # Copia del scratchpad (sem12.R). Lo único que cambia es el setup: allá
-# cargaba un recorte del v2 hecho con sed; acá lee el v2 y evalúa las mismas
-# líneas, de la primera hasta `nrow(terminados)`. Correr desde la raíz del
-# proyecto.
+# cargaba un recorte del v2 hecho con sed; acá carga R/setup.R, el mismo que
+# cargan los scripts. Correr desde la raíz del proyecto.
 
-v2 <- readLines("scripts/05-reapertura-v2.R")
-suppressMessages(eval(parse(text = v2[1:grep("^nrow\\(terminados\\)", v2)])))
+suppressMessages(source("R/setup.R"))
 
-options(width = 200, tibble.width = Inf)
 s12 <- map_dfr(seq_len(nrow(terminados)), function(k) {
   ev <- terminados[k, ]
   map_dfr(1:2, \(w) estimar(ev, previa(ev), seq(ev$hasta + 7 * (w - 1) + 1, ev$hasta + 7 * w, by = "day")) |> mutate(semana = w))

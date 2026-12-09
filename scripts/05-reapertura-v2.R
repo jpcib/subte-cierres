@@ -12,64 +12,12 @@
 # cancelaba entera, y el total diario de red se rompe cuando falta una línea.
 # Bitácora, "f se cancela" y "El hueco de la D".
 
-library(tidyverse)
-library(sf)
-options(scipen = 999)
-options(width = 200, tibble.width = Inf)  # el log de salidas/ es la referencia: ancho fijo
-presencia <- read_csv("data/processed/presencia.csv")
-episodios <- read_csv("data/processed/episodios.csv")
+# El setup —datos, distancias, la matriz estación × día y el estimador— está
+# en R/setup.R: lo comparte con el 04-v2, el chequeo de semanas 1 y 2 y el
+# test. Correr desde la raíz del proyecto.
+source("R/setup.R")
 
-serie <- presencia |>
-  filter(presente) |>
-  select(linea, estacion, estacion_id, fecha, pax)
-
-ini_serie <- min(serie$fecha)
-fin_serie <- max(serie$fecha)
-
-
-# Setup ------------------------------------------------------------------
-
-estaciones <- st_read("data/estaciones-de-subte.geojson", quiet = TRUE) |>
-  janitor::clean_names() |>
-  st_transform(5347)
-
-ids <- st_drop_geometry(estaciones) |> select(id, linea, estacion)
-
-distancias <- st_distance(estaciones) |>
-  as.numeric() |>
-  matrix(nrow = nrow(estaciones), dimnames = list(estaciones$id, estaciones$id)) |>
-  as_tibble(rownames = "estacion_id") |>
-  pivot_longer(-estacion_id, names_to = "otra_id", values_to = "metros") |>
-  mutate(across(c(estacion_id, otra_id), as.integer), metros = round(metros)) |>
-  filter(estacion_id != otra_id) |>
-  left_join(select(ids, estacion_id = id, linea), by = "estacion_id") |>
-  left_join(select(ids, otra_id = id, otra_linea = linea), by = "otra_id") |>
-  mutate(misma_linea = linea == otra_linea)
-
-largos_ep  <- filter(episodios, dias >= 7)
-terminados <- largos_ep |> filter(hasta < fin_serie - 2) |> arrange(desde)
-
-ventana <- 28  # días previos al cierre
-largo   <- 60  # ventana post. Sin rampa: bitácora, 2026-12-08
-semanas <- 24
-
-
-# El estimador -----------------------------------------------------------
-
-# Matriz estación × día, NA donde la estación no midió. Las medias por tramo
-# salen de acá y no de filtrar la serie: el barrido del placebo son miles de
-# llamadas.
-stopifnot(anyDuplicated(select(serie, estacion_id, fecha)) == 0)
-fechas_panel <- seq(ini_serie, fin_serie, by = "day")
-est_panel    <- sort(unique(serie$estacion_id))
-mat <- matrix(NA_real_, length(est_panel), length(fechas_panel),
-              dimnames = list(est_panel, as.character(fechas_panel)))
-mat[cbind(as.character(serie$estacion_id), as.character(serie$fecha))] <- serie$pax
-
-# Las funciones del estimador están en R/estimador.R: las usan este script, el
-# chequeo de semanas 1 y 2 y el test. Esperan los objetos de acá arriba.
-source("R/estimador.R")
-estimador_requiere()
+semanas <- 24  # largo de la curva. `ventana` y `largo`, en R/setup.R
 
 nrow(terminados)  # 20. Facultad de Medicina se cae sola: su pre está adentro del cierre de la D
 

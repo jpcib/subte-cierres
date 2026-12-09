@@ -8,11 +8,10 @@
 # como validación adentro del 05-v2. Acá van unos pocos eventos reales y las
 # tres reglas que más duelen si se rompen en silencio.
 #
-# El setup sale del 05-v2 hasta nrow(terminados), igual que el chequeo de
-# semanas 1 y 2: así el estimador se prueba en el mismo entorno en que corre.
+# El setup sale de R/setup.R, el mismo que cargan los scripts: así el
+# estimador se prueba en el entorno en que corre.
 
-v2 <- readLines("scripts/05-reapertura-v2.R")
-suppressMessages(eval(parse(text = v2[1:grep("^nrow\\(terminados\\)", v2)])))
+suppressMessages(source("R/setup.R"))
 
 fallos <- 0
 ok <- function(etiqueta, cond) {
