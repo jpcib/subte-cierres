@@ -1,3 +1,8 @@
+# DEPRECADO. Lo reemplaza scripts/04-absorcion-v2.R.
+# El contrafáctico de red (f, índice estacional por línea, sesgo) se rompe
+# cuando falta una línea: bitácora, "El hueco de la D". Queda porque sus
+# diagnósticos 1, 3, 4 y 5 son el expediente de ese índice.
+
 library(tidyverse)
 library(sf)
 options(scipen = 999)
