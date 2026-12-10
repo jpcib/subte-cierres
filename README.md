@@ -101,26 +101,19 @@ El `04` y el `05` viejos usaban un contrafáctico de red (un índice de tendenci
 construido con el total diario de todas las líneas) que se rompe cuando a una
 línea le faltan días. Los `-v2` lo reemplazan por el control local.
 
-## Las tres compuertas
-
-Van en este orden. La primera es rápida; si falla, las otras no importan.
-
-```
-Rscript tests/test-estimador.R
-Rscript scripts/05-reapertura-v2.R > /tmp/nuevo.log 2>&1
-diff scripts/salidas/05-reapertura-v2.log /tmp/nuevo.log
-Rscript tests/test-consistencia.R
-```
-
-Con `set.seed(2026)` fijo y el ancho de consola fijado en `R/setup.R`, cualquier
-cambio que no altere comportamiento tiene que dejar el `diff` vacío. Una cifra
-distinta es un bug hasta que se demuestre lo contrario; si el cambio mueve
-cifras a propósito, el log se regenera en su propio commit y el mensaje dice qué
-se movió y por qué.
-
 ## Qué no está en el repo
 
 `data/` está fuera del control de versiones salvo `data/manual/`, que es lo
 armado a mano. Los molinetes se vuelven a bajar con `01-descargar.R`: son unos
 300 MB comprimidos, 2023 a 2026.
 
+## Qué sigue
+
+El modelo toma las distancias de radio lineal desde la estación. El primer
+cambio a introducir es sumar el callejero y estimar un radio de caminata de
+x cantidad de metros alrededor, prefiriendo isocronas, escalando 5, 10, 15 minutos 
+de caminata desde la estación a la contigüa. 
+
+Sumar datos de SUBE para estimar absorción del transporte público colectivo 
+de pasajeros. IMPORTANTE: Revisar si datos de SUBE cuenta con datos, desde su 
+implementación otros medios de pago. 
