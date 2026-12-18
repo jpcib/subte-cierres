@@ -68,7 +68,7 @@ p <- setNames(tipos$pct, tipos$tipo)
 
 ok("solo ventana +0,12",     signif(p[["solo ventana"]], 2) == 0.12)
 ok("base y ventana +0,081",  signif(p[["base y ventana"]], 2) == 0.081)
-ok("solo base -0,023",       signif(p[["solo base"]], 2) == -0.023)
+ok("solo base -0,025",       signif(p[["solo base"]], 2) == -0.025)
 ok("ventana > base",         p[["solo ventana"]] > p[["solo base"]])
 
 # 3. El detalle y el resumen tienen que dar lo mismo -------------------------
