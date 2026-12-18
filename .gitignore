@@ -19,3 +19,5 @@ _site/
 *_files/
 *_cache/
  
+# Scripts deprecados que no se versionan
+scripts/.old/06-figures.R
