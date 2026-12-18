@@ -104,6 +104,9 @@ resultados <- map(archivos, function(a) {
       estacion = str_to_upper(stringi::stri_trans_general(estacion, "Latin-ASCII")),
       estacion = str_remove(estacion, "[ .][ABCDEH]$"),   # sufijo de línea, con punto o espacio
       estacion = str_squish(str_replace_all(estacion, "[^A-Z0-9]", " ")),
+      # 2022: 202203-ABC y 202209-DEH mezclan UTF-8 y Latin-1 adentro del
+      # archivo; ningún encoding los lee enteros. Se unifican acá, antes de sumar.
+      estacion = recode(estacion, "SAENZ PE A" = "SAENZ PENA", "AG ERO" = "AGUERO"),
       across(c(pax_pagos, pax_pases_pagos, pax_franq, pax_total),
              ~ as.numeric(str_remove_all(.x, "[^0-9]")))
     ) |>

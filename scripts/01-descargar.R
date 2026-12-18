@@ -12,7 +12,7 @@ recursos <- fromJSON(
 print(recursos, n = Inf)
 
 zips <- recursos %>%
-  filter(format == "ZIP", str_detect(fileName, "202[3-6]"))
+  filter(format == "ZIP", str_detect(fileName, "202[2-6]"))
 
 for (i in seq_len(nrow(zips))) {
   curl::multi_download(zips$url, file.path("data", zips$fileName), resume = TRUE)
