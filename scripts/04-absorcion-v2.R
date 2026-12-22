@@ -228,7 +228,7 @@ balanceadas <- serie |>
   mutate(mes = month(fecha)) |>
   distinct(estacion_id, anio = year(fecha), mes) |>
   count(estacion_id, mes) |>
-  filter(n == 4)
+  filter(n == max(n), .by = mes)
 
 serie |>
   mutate(anio = year(fecha), mes = month(fecha)) |>
