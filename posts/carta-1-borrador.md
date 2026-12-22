@@ -37,11 +37,12 @@ Mientras dura el cierre, las estaciones a menos de un kilómetro registran alred
 
 ![Las vecinas de cada cierre, por encima de lo esperado, una fila por cierre](../publicar/figuras/f06-vecinas-por-cierre.png)
 
-En 16 de los 18 cierres medibles^5 las vecinas quedan arriba de lo esperado, y en 14 de ellos por casi 9% o más. El aumento aparece en el primer mes, y en los meses siguientes no cambia. Esto vale para las estaciones hasta 1km de distancia, lo que tiene sentido para una caminata. Los dos estaciones cuyas quedaron por debajo de lo esperado son Gral. San Martin (C) y Pasteur (A) que quedaron virtualmente en 0. 
+En 16 de los 18 cierres medibles^5 las vecinas quedan arriba de lo esperado, y en 14 de ellos por casi 9% o más. El aumento aparece en el primer mes y después no cambia. Esto vale para las estaciones hasta 1km de distancia, lo que tiene sentido para una caminata. 
 
-En General San Martín las vecinas quedan 11% abajo, pero no parecería estar atado únicamente al cierre de la estación del tren Mitre por las obras en las vías de ingreso. Retiro, Carlos Pellegrini y Florida bajan todos los años entre febrero y marzo más que el resto de la red, y en 2022, sin ningún cierre, hicieron lo mismo. 
+ay cuatro cierres en los que las vecinas casi no se mueven, o bajan: General San Martín (C), Pasteur (B), Pueyrredón y Uruguay (B). En esos miré las mismas vecinas, en las mismas fechas, en un año sin cierres cerca.
 
-Para descartar que sea la época del año, a cada cierre le resté lo que hicieron las mismas vecinas en las mismas fechas un año antes. La mediana queda en 17%, y en 15 de los 18 cierres el aumento pasa de 8%.
+En General San Martín las vecinas quedan 11% abajo, pero un año antes, sin ningún cierre, habían bajado casi lo mismo: 11,7%. Retiro, Carlos Pellegrini y Florida caen todos los años entre febrero y marzo más que el resto de la red. Una vez descontada la temporada, las vecinas quedan en cero. Pasteur da casi cero los dos años. En esos dos casos la gente no parece haber ido a las vecinas. En Pueyrredón pasa al revés: un año antes las vecinas habían bajado 8%, así que ese cero esconde una suba de unos 8 puntos. Uruguay no tiene un año limpio para comparar.
+
 
 
 
