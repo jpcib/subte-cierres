@@ -65,6 +65,13 @@ date (2): desde, hasta
   <lgl> <int>       <dbl>       <dbl>     <dbl>      <dbl>
 1 FALSE     9           1       0.318     0.405    -0.0334
 2 TRUE      8           1       0.394     0.765    -0.0230
+# A tibble: 4 × 9
+  estacion           desde        ref n_vec vecinas_pct n_comun     ahora   antes      dif
+  <chr>              <date>     <dbl> <int>       <dbl>   <int>     <dbl>   <dbl>    <dbl>
+1 GENERAL SAN MARTIN 2023-03-01   364     7   -0.112          7 -0.112    -0.117   0.00580
+2 PASTEUR            2024-04-03   364     5   -0.00215        5 -0.00215  -0.0122  0.0100 
+3 PUEYRREDON         2025-01-07   728     9    0.000998       9  0.000998 -0.0803  0.0813 
+4 URUGUAY            2025-09-15    NA     1    0.0264         0 NA        NA      NA      
 # A tibble: 1 × 2
       n max_dif
   <int>   <dbl>

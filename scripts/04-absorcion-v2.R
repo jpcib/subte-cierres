@@ -51,6 +51,63 @@ agregar(durante, NULL)
 agregar(durante, sucio)
 
 
+# 1b. Vecinas que no suben -----------------------------------------------
+# test: si es temporada y no el cierre, el mismo período un año antes da igual.
+# Bitácora, "Vecinas que no suben". Frena si cambia la lista.
+
+# cortes de línea entera, hoy solo la D de 2024
+cortes <- read_csv("data/processed/dias_linea.csv", show_col_types = FALSE) |>
+  filter(ratio < 0.05) |>
+  arrange(linea, fecha) |>
+  mutate(tramo = cumsum(c(1, diff(fecha) != 1)), .by = linea) |>
+  summarise(desde = min(fecha), hasta = max(fecha), dias = n(), .by = c(linea, tramo)) |>
+  filter(dias >= 7)
+stopifnot("apareció otro corte de línea" = nrow(cortes) == 1, cortes$linea == "D")
+
+# año limpio: sin cierres a 1500 m, a más de 60 días de un corte de línea y con
+# el 80% de los días medidos
+anio_limpio <- function(ev) {
+  cerca <- c(ev$estacion_id,
+             distancias |> filter(estacion_id == ev$estacion_id, metros <= 1500) |> pull(otra_id))
+  for (d in c(364, 728)) {
+    pre  <- previa(ev) - d
+    vent <- seq(ev$desde, ev$hasta, by = "day") - d
+    if (min(pre) < ini_serie) next
+    choca <- filter(largos_ep, estacion_id %in% cerca, desde <= max(vent), hasta >= min(pre))
+    corte <- filter(cortes, desde <= max(vent), hasta + 60 >= min(pre))
+    cubre <- min(mean(!is.na(mat[as.character(ev$estacion_id), as.character(pre)])),
+                 mean(!is.na(mat[as.character(ev$estacion_id), as.character(vent)])))
+    if (nrow(choca) == 0 && nrow(corte) == 0 && cubre >= 0.8) return(d)
+  }
+  NA_real_
+}
+
+inesperados <- filter(durante, vecinas_pct < 0.05)  # un desvío del placebo de las vecinas
+stopifnot("cambió la lista de cierres con vecinas que no suben" =
+            setequal(inesperados$estacion, c("GENERAL SAN MARTIN", "PASTEUR", "PUEYRREDON", "URUGUAY")))
+
+# mismas vecinas en los dos años. NA: sin año limpio
+vecinas_de <- function(ev) {
+  estimar(ev, previa(ev), seq(ev$desde, ev$hasta, by = "day"), detalle = TRUE) |>
+    filter(metros <= 1000, !excluida) |>
+    select(estacion_id, esperado_est, exceso)
+}
+map_dfr(seq_len(nrow(inesperados)), function(k) {
+  ev <- semi_join(terminados, inesperados[k, ], by = c("estacion", "desde"))
+  d  <- anio_limpio(ev)
+  comun <- if (is.na(d)) tibble() else
+    inner_join(vecinas_de(ev), vecinas_de(mutate(ev, desde = desde - d, hasta = hasta - d)),
+               by = "estacion_id", suffix = c("", "_antes"))
+  tibble(estacion = ev$estacion, desde = ev$desde, ref = d,
+         n_vec = inesperados$n_vec[k], vecinas_pct = inesperados$vecinas_pct[k],
+         n_comun = nrow(comun),
+         ahora = if (nrow(comun)) sum(comun$exceso) / sum(comun$esperado_est) else NA_real_,
+         antes = if (nrow(comun)) sum(comun$exceso_antes) / sum(comun$esperado_est_antes) else NA_real_) |>
+    mutate(dif = ahora - antes)
+}) |>
+  print()
+
+
 # 2. Hasta dónde llega la absorción --------------------------------------
 # Banda sin estaciones en el mapa: cero, no hay dónde entrar. Con estaciones
 # pero ninguna usable: NA. Tres versiones: con la exclusión del control, ídem
