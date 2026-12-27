@@ -21,6 +21,22 @@ dl |>
   group_by(anio) |> 
   summarise(mean(pax))
 
+# Días habiles de enero a septiembre para el chequeo de tendencia de ridership
+
+read_csv("data/processed/dias_linea.csv") |>  
+  filter(ratio > 0.05, wday(fecha, week_start = 1) <= 5, month(fecha) <= 9) |>
+  summarise(pax = sum(pax), pagos = sum(pagos), lineas = n(), .by = fecha) |>
+  filter(lineas == max(lineas)) |>
+  mutate(anio = year(fecha)) |>
+  summarise(dias = n(), pax = median(pax), pagos = median(pagos), .by = anio) |>
+  arrange(anio) |>
+  mutate(pax_vs_anterior = pax / lag(pax) - 1,
+         pagos_vs_anterior = pagos / lag(pagos) - 1) |> 
+    mutate(pax_vs_2023 = pax / pax[anio == 2023] - 1,
+         pagos_vs_2023 = pagos / pagos[anio == 2023] - 1)
+
+
+
 ep <- read_csv("data/processed/episodios.csv") |> 
   glimpse()
 
@@ -111,3 +127,64 @@ por_estacion |>
 
 # estación por estación
 por_estacion |> filter(cerro) |> arrange(desc(habil)) |> print(n = Inf)
+
+
+# test: el agregado de absorción sin pedir anillo medible. agregar() saca a
+# Palermo solo por el anillo; acá entran los 18 con vecinas
+durante <- map_dfr(seq_len(nrow(terminados)), \(k) {
+  ev <- terminados[k, ]
+  estimar(ev, previa(ev), seq(ev$desde, ev$hasta, by = "day"))
+})
+stopifnot(nrow(durante) == 19)
+
+durante |>
+  filter(!is.na(absorbe_1000)) |>
+  mutate(esperado = base * control) |>
+  summarise(n = n(),
+            vecinas_agr = sum(absorbe_1000 * esperado) / sum(esperado),
+            todas_agr   = sum(absorbe_todas * esperado) / sum(esperado))
+
+
+# test: General San Martín, vecina por vecina. Si el −11% es Retiro, Retiro
+# carga casi todo el exceso negativo y las demás quedan cerca de 0
+gsm <- filter(terminados, estacion == "GENERAL SAN MARTIN")
+estimar(gsm, previa(gsm), seq(gsm$desde, gsm$hasta, by = "day"), detalle = TRUE) |>
+  filter(metros <= 1000, !excluida) |>
+  left_join(select(ids, estacion_id = id, vecina = estacion, linea), by = "estacion_id") |>
+  mutate(pct = exceso / esperado_est) |>
+  select(vecina, linea, metros, esperado_est, exceso, pct) |>
+  arrange(exceso)
+
+# y cuándo empieza: semana a semana, cada vecina sobre su base y sobre el control
+sem <- seq(gsm$desde - 56, gsm$hasta + 28, by = "week")
+map_dfr(sem, \(s) {
+  m <- medias(previa(gsm), seq(s, s + 6, by = "day"))
+  d <- filter(distancias, estacion_id == gsm$estacion_id)
+  ctl <- m |> filter(estacion_id %in% d$otra_id[between(d$metros, 1500, 3000)], !is.na(x), !is.na(pre))
+  m |>
+    filter(estacion_id %in% d$otra_id[d$metros <= 1000]) |>
+    mutate(semana = s, q = (x / pre) / (sum(ctl$x) / sum(ctl$pre)))
+}) |>
+  left_join(select(ids, estacion_id = id, vecina = estacion, linea), by = "estacion_id") |>
+  select(semana, vecina, linea, q) |>
+  pivot_wider(names_from = c(vecina, linea), values_from = q) |>
+  print(n = Inf)
+
+
+# test: si es temporada de Retiro y no el cierre, en 2022 (sin cierre) las
+# mismas vecinas dan alto en enero y bajo de marzo a junio contra base febrero
+gsm_22 <- mutate(gsm, desde = desde - 364, hasta = hasta - 364)
+sem_22 <- seq(gsm_22$desde - 56, gsm_22$hasta + 28, by = "week")
+map_dfr(sem_22, \(s) {
+  m <- medias(previa(gsm_22), seq(s, s + 6, by = "day"))
+  d <- filter(distancias, estacion_id == gsm$estacion_id)
+  ctl <- m |> filter(estacion_id %in% d$otra_id[between(d$metros, 1500, 3000)], !is.na(x), !is.na(pre))
+  m |>
+    filter(estacion_id %in% d$otra_id[d$metros <= 1000]) |>
+    mutate(semana = s, q = (x / pre) / (sum(ctl$x) / sum(ctl$pre)))
+}) |>
+  left_join(select(ids, estacion_id = id, vecina = estacion, linea), by = "estacion_id") |>
+  select(semana, vecina, linea, q) |>
+  pivot_wider(names_from = c(vecina, linea), values_from = q) |>
+  print(n = Inf)
+
