@@ -347,9 +347,8 @@ ggsave(file.path(dir_fig, "f05-prueba-sin-cierre.png"), f05,
 
 # 7. F06. Las vecinas durante el cierre ----------------------------------
 
-# PENDIENTE: el texto de la nota lo escribe él. En el panel no se ve la causa:
-# Retiro C y E no tienen episodios en 2023 y sus medias mensuales son normales.
-nota_gsm <- "* Gral. San Martín: PENDIENTE, qué pasaba en Retiro en esas fechas."
+# bitácora, "Vecinas que no suben"
+nota_gsm <- "* Gral. San Martín: es temporada, ver F06b."
 
 vec_ev <- durante |>
   filter(!is.na(vecinas_pct)) |>
@@ -374,6 +373,98 @@ f06 <- ggplot(data = vec_ev, mapping = aes(x = vecinas_pct, y = nombre)) +
 
 ggsave(file.path(dir_fig, "f06-vecinas-por-cierre.png"), f06,
        width = 17, height = 11, units = "cm", dpi = 200, bg = placa)
+
+
+# 7b. F06b. Las vecinas que no suben, un año antes -----------------------
+# Copia textual del 04-v2, sección 1b.
+
+cortes <- read_csv("data/processed/dias_linea.csv", show_col_types = FALSE) |>
+  filter(ratio < 0.05) |>
+  arrange(linea, fecha) |>
+  mutate(tramo = cumsum(c(1, diff(fecha) != 1)), .by = linea) |>
+  summarise(desde = min(fecha), hasta = max(fecha), dias = n(), .by = c(linea, tramo)) |>
+  filter(dias >= 7)
+stopifnot("apareció otro corte de línea" = nrow(cortes) == 1, cortes$linea == "D")
+
+anio_limpio <- function(ev) {
+  cerca <- c(ev$estacion_id,
+             distancias |> filter(estacion_id == ev$estacion_id, metros <= 1500) |> pull(otra_id))
+  for (d in c(364, 728)) {
+    pre  <- previa(ev) - d
+    vent <- seq(ev$desde, ev$hasta, by = "day") - d
+    if (min(pre) < ini_serie) next
+    choca <- filter(largos_ep, estacion_id %in% cerca, desde <= max(vent), hasta >= min(pre))
+    corte <- filter(cortes, desde <= max(vent), hasta + 60 >= min(pre))
+    cubre <- min(mean(!is.na(mat[as.character(ev$estacion_id), as.character(pre)])),
+                 mean(!is.na(mat[as.character(ev$estacion_id), as.character(vent)])))
+    if (nrow(choca) == 0 && nrow(corte) == 0 && cubre >= 0.8) return(d)
+  }
+  NA_real_
+}
+
+inesperados <- filter(durante, vecinas_pct < 0.05)
+stopifnot("cambió la lista de cierres con vecinas que no suben" =
+            setequal(inesperados$estacion, c("GENERAL SAN MARTIN", "PASTEUR", "PUEYRREDON", "URUGUAY")))
+
+vecinas_de <- function(ev) {
+  estimar(ev, previa(ev), seq(ev$desde, ev$hasta, by = "day"), detalle = TRUE) |>
+    filter(metros <= 1000, !excluida) |>
+    select(estacion_id, esperado_est, exceso)
+}
+anio_antes <- map_dfr(seq_len(nrow(inesperados)), function(k) {
+  ev <- semi_join(terminados, inesperados[k, ], by = c("estacion", "desde"))
+  d  <- anio_limpio(ev)
+  comun <- if (is.na(d)) tibble() else
+    inner_join(vecinas_de(ev), vecinas_de(mutate(ev, desde = desde - d, hasta = hasta - d)),
+               by = "estacion_id", suffix = c("", "_antes"))
+  tibble(estacion = ev$estacion, desde = ev$desde, ref = d,
+         n_vec = inesperados$n_vec[k], vecinas_pct = inesperados$vecinas_pct[k],
+         n_comun = nrow(comun),
+         ahora = if (nrow(comun)) sum(comun$exceso) / sum(comun$esperado_est) else NA_real_,
+         antes = if (nrow(comun)) sum(comun$exceso_antes) / sum(comun$esperado_est_antes) else NA_real_) |>
+    mutate(dif = ahora - antes)
+})
+
+# chequeo contra 04-absorcion-v2.log, sección 1b
+orden_06b <- c("GENERAL SAN MARTIN", "PASTEUR", "PUEYRREDON", "URUGUAY")
+anio_antes <- arrange(anio_antes, match(estacion, orden_06b))
+stopifnot(identical(anio_antes$ref, c(364, 364, 728, NA)),
+          signif(anio_antes$ahora[1:3], 3) == c(-0.112, -0.00215, 0.000998),
+          signif(anio_antes$antes[1:3], 3) == c(-0.117, -0.0122, -0.0803),
+          anio_antes$n_comun[1:3] == anio_antes$n_vec[1:3])  # mismas vecinas: ahora es vecinas_pct
+
+puntos_06b <- anio_antes |>
+  mutate(nombre = factor(nombre_de(estacion), levels = rev(nombre_de(orden_06b)))) |>
+  select(nombre, `un año antes, sin cierre` = antes, `con el cierre` = vecinas_pct) |>
+  pivot_longer(-nombre, names_to = "momento", values_to = "vecinas") |>
+  mutate(momento = factor(momento, levels = c("un año antes, sin cierre", "con el cierre")))
+tramos_06b <- anio_antes |>
+  mutate(nombre = factor(nombre_de(estacion), levels = levels(puntos_06b$nombre)),
+         rotulo = if_else(is.na(dif), "sin año limpio para comparar",
+                          paste0(if_else(dif > 0, "+", ""), num1(100 * dif), " puntos")))
+x_rotulo <- 0.045  # a la derecha de Uruguay, que está en 2,6%
+
+f06b <- ggplot(mapping = aes(y = nombre)) +
+  geom_vline(xintercept = 0, colour = c_eje, linewidth = 0.5) +
+  geom_segment(data = filter(tramos_06b, !is.na(antes)),
+               aes(x = antes, xend = vecinas_pct), colour = contexto, linewidth = 0.8) +
+  geom_point(data = filter(puntos_06b, !is.na(vecinas)), aes(x = vecinas, fill = momento),
+             shape = 21, size = 3, colour = placa, stroke = 0.6) +
+  geom_text(data = tramos_06b, aes(x = x_rotulo, label = rotulo),
+            hjust = 0, size = 3.2, colour = tinta_2) +
+  scale_fill_manual(values = c("un año antes, sin cierre" = contexto_2, "con el cierre" = enfasis)) +
+  scale_x_continuous(labels = pct, breaks = seq(-0.12, 0, by = 0.04),
+                     expand = expansion(mult = c(0.05, 0))) +
+  coord_cartesian(xlim = c(-0.13, 0.12), clip = "off") +
+  labs(x = "pasajeros de más en las vecinas", y = NULL,
+       title = "Las vecinas que no suben, un año antes",
+       subtitle = "Las mismas vecinas a menos de 1 km, en las mismas fechas de un año sin cierres cerca.",
+       caption = pie("Los cuatro cierres con las vecinas por debajo del 5%.")) +
+  tema +
+  theme(panel.grid.major.y = element_blank())
+
+ggsave(file.path(dir_fig, "f06b-vecinas-un-anio-antes.png"), f06b,
+       width = 17, height = 8, units = "cm", dpi = 200, bg = placa)
 
 
 # 8. F07, F07a y F07b. Hasta dónde llega ---------------------------------
