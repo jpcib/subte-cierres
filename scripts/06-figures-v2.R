@@ -7,7 +7,7 @@
 
 source("R/setup.R")
 
-dir_fig <- "publicar/figuras"
+dir_fig <- "figuras"  # no se versiona: a publicar/ van solo las que cita el post
 dir.create(dir_fig, recursive = TRUE, showWarnings = FALSE)
 
 

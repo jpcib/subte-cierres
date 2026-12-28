@@ -5,6 +5,10 @@ data/*
 !data/manual/
 /notas
 CLAUDE.md
+
+# Figuras: las dibuja scripts/06-figures-v2.R. Las del post van en publicar/, que SÍ se versiona.
+/figuras/
+
 # R
 .Rhistory
 .RData
