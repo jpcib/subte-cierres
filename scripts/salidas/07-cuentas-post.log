@@ -1,0 +1,345 @@
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.0     ✔ readr     2.1.6
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.2     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.1     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+[1] "dias_linea.csv"       "dias_ok.csv"          "episodios.csv"       
+[4] "molinete_dia.csv"     "molinetes_diario.csv" "presencia.csv"       
+Rows: 152384 Columns: 11
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (2): linea, estacion
+dbl  (8): pax, pax_pagos, pax_pases_pagos, pax_franq, molinetes, franjas, fi...
+date (1): fecha
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+Rows: 152,384
+Columns: 11
+$ linea           <chr> "A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "A",…
+$ estacion        <chr> "ACOYTE", "ACOYTE", "ACOYTE", "ACOYTE", "ACOYTE", "ACO…
+$ fecha           <date> 2022-01-01, 2022-01-02, 2022-01-03, 2022-01-04, 2022-…
+$ pax             <dbl> 742, 1666, 5072, 5293, 5628, 5511, 5315, 3152, 1575, 4…
+$ pax_pagos       <dbl> 693, 1560, 4865, 5103, 5414, 5333, 5122, 3049, 1526, 4…
+$ pax_pases_pagos <dbl> 0, 0, 2, 2, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 2, 5, …
+$ pax_franq       <dbl> 49, 106, 205, 188, 214, 177, 193, 103, 49, 141, 147, 1…
+$ molinetes       <dbl> 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,…
+$ franjas         <dbl> 59, 60, 73, 73, 73, 73, 74, 73, 61, 74, 74, 74, 73, 74…
+$ filas           <dbl> 286, 390, 531, 546, 541, 543, 549, 519, 379, 522, 517,…
+$ n_archivos      <dbl> 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, …
+Rows: 81 Columns: 6
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (2): linea, estacion
+dbl  (2): estacion_id, dias
+date (2): desde, hasta
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+Rows: 81
+Columns: 6
+$ linea       <chr> "A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "A"…
+$ estacion    <chr> "ACOYTE", "ALBERTI", "CASTRO BARROS", "CONGRESO", "LIMA", …
+$ estacion_id <dbl> 42, 37, 40, 35, 33, 39, 36, 31, 31, 31, 31, 31, 31, 32, 32…
+$ desde       <date> 2023-04-05, 2024-10-31, 2023-03-27, 2025-11-10, 2025-01-0…
+$ hasta       <date> 2023-06-11, 2024-10-31, 2023-05-28, 2026-03-15, 2025-04-1…
+$ dias        <dbl> 64, 1, 59, 124, 96, 84, 1, 1, 1, 1, 1, 1, 1, 1, 1, 145, 1,…
+Rows: 10385 Columns: 9
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (1): linea
+dbl  (7): estaciones, pax, pagos, franq, normal, ratio, pct_pagos
+date (1): fecha
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+`summarise()` has regrouped the output.
+ℹ Summaries were computed grouped by anio and mes.
+ℹ Output is grouped by anio.
+ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+ℹ Use `summarise(.by = c(anio, mes))` for per-operation grouping
+  (`?dplyr::dplyr_by`) instead.
+# A tibble: 5 × 2
+   anio `mean(pax)`
+  <dbl>       <dbl>
+1  2022   19288288.
+2  2023   20268634.
+3  2024   16781030.
+4  2025   17204907.
+5  2026   16789667.
+Rows: 10385 Columns: 9
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (1): linea
+dbl  (7): estaciones, pax, pagos, franq, normal, ratio, pct_pagos
+date (1): fecha
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+# A tibble: 5 × 8
+   anio  dias     pax   pagos pax_vs_anterior pagos_vs_anterior pax_vs_2023
+  <dbl> <int>   <dbl>   <dbl>           <dbl>             <dbl>       <dbl>
+1  2022   195 840963  803506          NA               NA           -0.0223
+2  2023   193 860116  818994           0.0228           0.0193       0     
+3  2024   152 746548. 700613          -0.132           -0.145       -0.132 
+4  2025   194 763743  697384.          0.0230          -0.00461     -0.112 
+5  2026   194 736350. 657902.         -0.0359          -0.0566      -0.144 
+# ℹ 1 more variable: pagos_vs_2023 <dbl>
+Rows: 81 Columns: 6
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (2): linea, estacion
+dbl  (2): estacion_id, dias
+date (2): desde, hasta
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+Rows: 81
+Columns: 6
+$ linea       <chr> "A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "A"…
+$ estacion    <chr> "ACOYTE", "ALBERTI", "CASTRO BARROS", "CONGRESO", "LIMA", …
+$ estacion_id <dbl> 42, 37, 40, 35, 33, 39, 36, 31, 31, 31, 31, 31, 31, 32, 32…
+$ desde       <date> 2023-04-05, 2024-10-31, 2023-03-27, 2025-11-10, 2025-01-0…
+$ hasta       <date> 2023-06-11, 2024-10-31, 2023-05-28, 2026-03-15, 2025-04-1…
+$ dias        <dbl> 64, 1, 59, 124, 96, 84, 1, 1, 1, 1, 1, 1, 1, 1, 1, 145, 1,…
+# A tibble: 25 × 6
+   linea estacion       estacion_id desde      hasta       dias
+   <chr> <chr>                <dbl> <date>     <date>     <dbl>
+ 1 A     ACOYTE                  42 2023-04-05 2023-06-11    64
+ 2 A     CASTRO BARROS           40 2023-03-27 2023-05-28    59
+ 3 A     CONGRESO                35 2025-11-10 2026-03-15   124
+ 4 A     LIMA                    33 2025-01-07 2025-04-13    96
+ 5 A     LORIA                   39 2025-10-20 2026-01-11    84
+ 6 A     PIEDRAS                 32 2026-01-12 2026-06-07   145
+ 7 A     RIO DE JANEIRO          41 2025-10-06 2025-12-11    67
+ 8 B     CARLOS GARDEL           26 2025-08-25 2025-11-30    98
+ 9 B     MALABIA                 29 2025-12-09 2026-04-16   128
+10 B     MEDRANO                 27 2026-08-31 2026-09-30    31
+# ℹ 15 more rows
+Linking to GEOS 3.12.1, GDAL 3.8.4, PROJ 9.4.0; sf_use_s2() is TRUE
+Rows: 154331 Columns: 7
+── Column specification ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (2): linea, estacion
+dbl  (3): estacion_id, pax, normal
+lgl  (1): presente
+date (1): fecha
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+Rows: 81 Columns: 6
+── Column specification ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (2): linea, estacion
+dbl  (2): estacion_id, dias
+date (2): desde, hasta
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+# A tibble: 24 × 7
+   linea estacion           desde      hasta        base control esperado
+   <chr> <chr>              <date>     <date>      <dbl>   <dbl>    <dbl>
+ 1 D     BULNES             2023-03-08 2023-06-13  9103.   1.20    10880.
+ 2 A     ACOYTE             2023-04-05 2023-06-11 10272.   0.953    9790.
+ 3 B     MEDRANO            2026-08-31 2026-09-30  9182.   1.04     9516.
+ 4 B     CARLOS GARDEL      2025-08-25 2025-11-30  8783.   1.03     9068.
+ 5 B     MALABIA            2025-12-09 2026-04-16  9106    0.879    8003.
+ 6 D     PLAZA ITALIA       2025-08-11 2026-02-23  8282.   0.937    7758.
+ 7 D     PALERMO            2024-12-09 2025-03-24  9559.   0.802    7670.
+ 8 D     TRIBUNALES         2026-03-02 2026-09-30  5616.   1.30     7298.
+ 9 A     CASTRO BARROS      2023-03-27 2023-05-28  6892.   1.04     7152.
+10 B     PUEYRREDON         2025-01-07 2025-04-20  5713.   1.11     6322.
+11 A     RIO DE JANEIRO     2025-10-06 2025-12-11  6692.   0.927    6203.
+12 B     URUGUAY            2025-09-15 2026-02-24  7585.   0.810    6146.
+13 B     PASTEUR            2024-04-03 2024-07-17  6841.   0.887    6065.
+14 A     CONGRESO           2025-11-10 2026-03-15  7142.   0.779    5564.
+15 D     AGUERO             2025-09-01 2026-02-08  5620.   0.863    4849.
+16 D     SCALABRINI ORTIZ   2024-10-21 2025-02-23  5903.   0.788    4651.
+17 C     GENERAL SAN MARTIN 2023-03-01 2023-05-21  3327.   1.32     4386.
+18 A     LORIA              2025-10-20 2026-01-11  4630.   0.839    3885.
+19 C     LAVALLE            2026-09-14 2026-09-30  3492.   1.03     3605.
+20 A     LIMA               2025-01-07 2025-04-13  3169.   1.05     3324.
+21 A     PIEDRAS            2026-01-12 2026-06-07  2726.   1.17     3187.
+22 E     ENTRE RIOS         2026-08-20 2026-09-30  2451.   1.09     2672.
+23 E     URQUIZA            2026-08-03 2026-09-30  2150.   1.16     2497.
+24 E     JUJUY              2023-04-10 2023-09-24  2206.   1.02     2255.
+# A tibble: 21 × 3
+   fecha      cerradas esperado
+   <date>        <int>    <dbl>
+ 1 2025-11-10        7   43474.
+ 2 2025-11-11        7   43474.
+ 3 2025-11-12        7   43474.
+ 4 2025-11-13        7   43474.
+ 5 2025-11-14        7   43474.
+ 6 2025-11-15        7   43474.
+ 7 2025-11-16        7   43474.
+ 8 2025-11-17        7   43474.
+ 9 2025-11-18        7   43474.
+10 2025-11-19        7   43474.
+# ℹ 11 more rows
+# A tibble: 1 × 4
+  estacion               base control esperado
+  <chr>                 <dbl>   <dbl>    <dbl>
+1 FACULTAD DE MEDICINA 11405.   0.935   10660.
+# A tibble: 1 × 3
+     base control esperado
+    <dbl>   <dbl>    <dbl>
+1 128555.   0.908  116721.
+# A tibble: 2 × 3
+  tipo      n personas
+  <chr> <int>    <dbl>
+1 habil    24  170306.
+2 finde    24   70251.
+# A tibble: 24 × 6
+   linea estacion           desde       habil finde finde_sobre_habil
+   <chr> <chr>              <date>      <dbl> <dbl>             <dbl>
+ 1 D     BULNES             2023-03-08 12786. 5956.             0.466
+ 2 A     ACOYTE             2023-04-05 11514. 4532.             0.394
+ 3 B     MEDRANO            2026-08-31 11295. 4429.             0.392
+ 4 D     TRIBUNALES         2026-03-02  9635. 1820.             0.189
+ 5 B     CARLOS GARDEL      2025-08-25  9617. 7286.             0.758
+ 6 B     MALABIA            2025-12-09  9581. 3924.             0.410
+ 7 D     PALERMO            2024-12-09  8730. 5110.             0.585
+ 8 A     CASTRO BARROS      2023-03-27  8426. 3079.             0.365
+ 9 D     PLAZA ITALIA       2025-08-11  8337. 5737.             0.688
+10 B     PASTEUR            2024-04-03  7716. 2045.             0.265
+11 B     URUGUAY            2025-09-15  7552. 2546.             0.337
+12 B     PUEYRREDON         2025-01-07  7540. 3330.             0.442
+13 A     RIO DE JANEIRO     2025-10-06  7531. 2631.             0.349
+14 A     CONGRESO           2025-11-10  6607. 3005.             0.455
+15 D     AGUERO             2025-09-01  5854. 2342.             0.400
+16 D     SCALABRINI ORTIZ   2024-10-21  5583. 2387.             0.428
+17 C     GENERAL SAN MARTIN 2023-03-01  5537. 1509.             0.272
+18 A     LORIA              2025-10-20  4752. 1713.             0.361
+19 C     LAVALLE            2026-09-14  4366. 1248.             0.286
+20 A     PIEDRAS            2026-01-12  4229.  700.             0.166
+21 A     LIMA               2025-01-07  4149. 1339.             0.323
+22 E     ENTRE RIOS         2026-08-20  3245. 1218.             0.375
+23 E     URQUIZA            2026-08-03  3067.  998.             0.326
+24 E     JUJUY              2023-04-10  2658. 1365.             0.514
+Rows: 81 Columns: 6
+── Column specification ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (2): linea, estacion
+dbl  (2): estacion_id, dias
+date (2): desde, hasta
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+Rows: 154331 Columns: 7
+── Column specification ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (2): linea, estacion
+dbl  (3): estacion_id, pax, normal
+lgl  (1): presente
+date (1): fecha
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+# A tibble: 3 × 5
+  tipo  estaciones cerradas     red   pct
+  <chr>      <int>    <dbl>   <dbl> <dbl>
+1 todos         25  161673. 613560. 0.264
+2 habil         25  193279. 743720. 0.260
+3 finde         25   82510. 287500. 0.287
+# A tibble: 25 × 7
+   linea estacion             estacion_id cerro  todos  habil finde
+   <chr> <chr>                      <dbl> <lgl>  <dbl>  <dbl> <dbl>
+ 1 D     PALERMO                       12 TRUE  11446. 13218. 7025.
+ 2 D     FACULTAD DE MEDICINA           7 TRUE   9835. 12679. 2714.
+ 3 B     MALABIA                       29 TRUE   9928. 11921. 4951.
+ 4 B     MEDRANO                       27 TRUE   9386. 11239. 4763.
+ 5 D     BULNES                        54 TRUE   9220. 10715. 5488.
+ 6 A     ACOYTE                        42 TRUE   8430. 10079. 4268.
+ 7 B     CARLOS GARDEL                 26 TRUE   9347.  9745. 8350.
+ 8 B     URUGUAY                       22 TRUE   7445.  9175. 3119.
+ 9 A     CONGRESO                      35 TRUE   7284.  8872. 3277.
+10 D     PLAZA ITALIA                  11 TRUE   7839.  8499. 6194.
+11 D     SCALABRINI ORTIZ              10 TRUE   7171.  8498. 3854.
+12 D     TRIBUNALES                     8 TRUE   6608.  8486. 1940.
+13 B     PUEYRREDON                    25 TRUE   6758.  7958. 3752.
+14 B     PASTEUR                       24 TRUE   6374.  7820. 2759.
+15 A     RIO DE JANEIRO                41 TRUE   6242.  7575. 2888.
+16 D     AGUERO                         9 TRUE   6000.  7212. 2978.
+17 A     CASTRO BARROS                 40 TRUE   5702.  6873. 2753.
+18 A     LORIA                         39 TRUE   4783.  5757. 2321.
+19 A     LIMA                          33 TRUE   4338.  5257. 2014.
+20 C     LAVALLE                       14 TRUE   3926.  4941. 1391.
+21 A     PIEDRAS                       32 TRUE   3529.  4534.  992.
+22 C     GENERAL SAN MARTIN            57 TRUE   3110.  3887. 1162.
+23 E     ENTRE RIOS                    48 TRUE   2624.  3127. 1364.
+24 E     URQUIZA                       51 TRUE   2364.  2891. 1050.
+25 E     JUJUY                         50 TRUE   1985.  2321. 1144.
+# A tibble: 1 × 3
+      n vecinas_agr todas_agr
+  <int>       <dbl>     <dbl>
+1    18       0.334     0.554
+# A tibble: 7 × 6
+  vecina                    linea metros esperado_est  exceso      pct
+  <chr>                     <chr>  <dbl>        <dbl>   <dbl>    <dbl>
+1 RETIRO                    C        553       19951. -3745.  -0.188  
+2 C. PELLEGRINI             B        988       15269. -2073.  -0.136  
+3 FLORIDA                   B        948        9722. -1113.  -0.114  
+4 TRIBUNALES - TEATRO COLÓN D        988        8476.  -315.  -0.0372 
+5 LAVALLE                   C        745        4975.  -152.  -0.0306 
+6 CATALINAS                 E        587        3106.    23.5  0.00756
+7 RETIRO                    E        373        3470.   118.   0.0339 
+# A tibble: 24 × 8
+   semana     `TRIBUNALES - TEATRO COLÓN_D` RETIRO_C LAVALLE_C FLORIDA_B `C. PELLEGRINI_B` CATALINAS_E RETIRO_E
+   <date>                             <dbl>    <dbl>     <dbl>     <dbl>             <dbl>       <dbl>    <dbl>
+ 1 2023-01-04                         0.763    1.55      1.28      1.11              1.03        1.07     1.12 
+ 2 2023-01-11                         0.794    1.46      1.23      1.10              1.06        1.09     1.11 
+ 3 2023-01-18                         0.845    1.19      1.19      1.11              1.08        1.18     1.17 
+ 4 2023-01-25                         0.852    1.11      1.07      1.08              1.05        1.13     1.01 
+ 5 2023-02-01                         1.01     1.03      1.07      1.06              1.00        1.06     1.01 
+ 6 2023-02-08                         1.02     0.963     0.972     1.04              1.00        0.993    1.04 
+ 7 2023-02-15                         0.917    1.03      0.989     0.936             1.07        0.912    0.975
+ 8 2023-02-22                         1.04     0.977     0.965     0.960             0.939       1.01     0.971
+ 9 2023-03-01                         1.13     0.929     1.09      1.04              0.965       1.13     1.14 
+10 2023-03-08                         1.02     0.836     0.994     0.898             0.807       1.11     1.05 
+11 2023-03-15                         0.983    0.785     0.815     0.836             0.772       1.04     1.03 
+12 2023-03-22                         0.873    0.730     0.796     0.781             0.767       0.897    0.913
+13 2023-03-29                         0.944    0.748     0.982     0.843             0.802       0.959    1.01 
+14 2023-04-05                         0.759    0.700     0.806     0.715             0.778       0.772    0.903
+15 2023-04-12                         0.923    0.828     1.04      0.887             0.886       0.992    1.02 
+16 2023-04-19                         0.955    0.773     0.987     0.877             0.841       0.958    0.987
+17 2023-04-26                         0.928    0.832     0.967     0.855             0.911       0.958    1.01 
+18 2023-05-03                         0.993    0.763     0.960     0.874             0.863       1.03     1.05 
+19 2023-05-10                         0.876    0.800     0.981     0.927             0.898       0.969    1.00 
+20 2023-05-17                         0.952    0.793     0.947     0.903             0.853       0.975    0.988
+21 2023-05-24                         0.909    0.865     0.896     0.926             0.877       0.913    0.910
+22 2023-05-31                         0.940    0.739     0.836     0.873             0.885       0.973    0.862
+23 2023-06-07                         0.971    0.750     0.847     0.852             0.831       0.996    0.928
+24 2023-06-14                         0.888    0.862     0.891     0.888             1.09        0.935    0.906
+# A tibble: 24 × 8
+   semana     `TRIBUNALES - TEATRO COLÓN_D` RETIRO_C LAVALLE_C FLORIDA_B `C. PELLEGRINI_B` CATALINAS_E RETIRO_E
+   <date>                             <dbl>    <dbl>     <dbl>     <dbl>             <dbl>       <dbl>    <dbl>
+ 1 2022-01-05                         0.874    1.16      1.11      1.05              1.01        0.883    1.07 
+ 2 2022-01-12                         0.887    1.11      1.10      1.04              1.03        0.914    1.06 
+ 3 2022-01-19                         0.871    1.09      1.12      1.07              1.07        0.892    1.06 
+ 4 2022-01-26                         0.927    1.08      1.07      1.07              1.09        1.00     1.01 
+ 5 2022-02-02                         1.01     1.03      1.02      1.00              1.02        0.905    0.973
+ 6 2022-02-09                         0.997    0.988     1.01      1.01              0.977       0.974    1.01 
+ 7 2022-02-16                         1.01     0.946     0.986     1.02              0.952       1.05     0.979
+ 8 2022-02-23                         0.971    1.05      0.984     0.970             1.07        1.08     1.05 
+ 9 2022-03-02                         1.08     0.896     0.979     1.02              0.965       1.12     0.977
+10 2022-03-09                         1.05     0.874     0.962     0.959             0.881       1.13     0.937
+11 2022-03-16                         1.00     0.822     0.939     0.892             0.811       1.18     0.928
+12 2022-03-23                         0.963    0.775     0.852     0.911             0.840       1.07     0.877
+13 2022-03-30                         0.924    0.821     0.912     0.843             0.721       1.08     0.934
+14 2022-04-06                         0.974    0.823     0.909     0.886             0.806       1.14     0.959
+15 2022-04-13                         0.948    0.956     0.956     0.894             0.923       1.17     1.02 
+16 2022-04-20                         1.00     0.824     0.951     0.924             0.816       1.17     0.927
+17 2022-04-27                         0.997    0.806     0.931     0.907             0.813       1.15     0.884
+18 2022-05-04                         0.980    0.833     0.938     0.909             0.824       1.10     0.854
+19 2022-05-11                         0.980    0.843     0.967     0.913             0.790       1.16     0.903
+20 2022-05-18                         0.954    0.845     0.954     0.927             0.846       1.27     0.868
+21 2022-05-25                         1.00     0.853     1.03      0.872             0.879       1.22     0.857
+22 2022-06-01                         0.972    0.806     0.982     0.945             0.828       1.19     0.892
+23 2022-06-08                         0.980    0.818     0.987     0.969             0.826       1.16     0.848
+24 2022-06-15                         0.935    0.829     1.01      0.960             0.955       1.16     0.959
